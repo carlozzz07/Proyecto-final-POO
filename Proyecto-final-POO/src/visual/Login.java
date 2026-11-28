@@ -41,7 +41,7 @@ public class Login extends JFrame {
 	private Color blanco = Color.WHITE;
 
 	public static void main(String[] args) {
-		EmpresaAltice.getInstance().cargarDatos();
+		EmpresaAltice.getInstance();
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
 				try {

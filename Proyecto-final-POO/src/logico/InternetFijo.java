@@ -142,5 +142,4 @@ public class InternetFijo extends Servicio {
 				&& limiteDatosGB > 0 && megasBajadaReducida > 0 && megasBajadaReducida <= megasBajada;
 	}
 	
-	
 }

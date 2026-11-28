@@ -12,7 +12,7 @@ import java.util.ArrayList;
 public class EmpresaAltice {
 
 	private static EmpresaAltice instancia = null;
-	private static final String ARCHIVO = "altice.dat";
+	public static final String ARCHIVO = "altice.dat";
 
 	private ArrayList<Persona> personas;
 	private ArrayList<Servicio> servicios;
@@ -35,61 +35,65 @@ public class EmpresaAltice {
 		this.contratos = new ArrayList<>();
 		this.facturas = new ArrayList<>();
 
-		Administrativo adminInicial = new Administrativo("E-" + generadorIdEmpleado, "00000000001",
-				"Administrador General", "8090000001", "Oficina Central", "admin", "admin",
-				LocalDate.now(), 50000, "Administracion", 5000);
-		registrarPersona(adminInicial);
+		if (!cargarDatos()) {
+			Administrativo adminInicial = new Administrativo("E-" + generadorIdEmpleado, "00000000001",
+					"Administrador General", "8090000001", "Oficina Central", "admin", "admin",
+					LocalDate.now(), 50000, "Administracion", 5000);
+			registrarPersona(adminInicial);
 
-		Comercial comercialInicial = new Comercial("E-" + generadorIdEmpleado, "00000000002",
-				"Comercial Inicial", "8090000002", "Oficina Central", "comercial", "1234",
-				LocalDate.now(), 25000, 10, 50000);
-		registrarPersona(comercialInicial);
+			Comercial comercialInicial = new Comercial("E-" + generadorIdEmpleado, "00000000002",
+					"Comercial Inicial", "8090000002", "Oficina Central", "comercial", "1234",
+					LocalDate.now(), 25000, 10, 50000);
+			registrarPersona(comercialInicial);
+
+			guardarDatos();
+		}
 	}
 
-	public static EmpresaAltice getInstance() {
+	public static synchronized EmpresaAltice getInstance() {
 		if (instancia == null) {
 			instancia = new EmpresaAltice();
 		}
 		return instancia;
 	}
 
-	public ArrayList<Persona> getPersonas() {
-		return personas;
+	public synchronized ArrayList<Persona> getPersonas() {
+		return new ArrayList<>(personas);
 	}
 
-	public void setPersonas(ArrayList<Persona> personas) {
+	public synchronized void setPersonas(ArrayList<Persona> personas) {
 		this.personas = personas;
 	}
 
-	public ArrayList<Servicio> getServicios() {
-		return servicios;
+	public synchronized ArrayList<Servicio> getServicios() {
+		return new ArrayList<>(servicios);
 	}
 
-	public void setServicios(ArrayList<Servicio> servicios) {
+	public synchronized void setServicios(ArrayList<Servicio> servicios) {
 		this.servicios = servicios;
 	}
 
-	public ArrayList<Plan> getPlanes() {
-		return planes;
+	public synchronized ArrayList<Plan> getPlanes() {
+		return new ArrayList<>(planes);
 	}
 
-	public void setPlanes(ArrayList<Plan> planes) {
+	public synchronized void setPlanes(ArrayList<Plan> planes) {
 		this.planes = planes;
 	}
 
-	public ArrayList<Contrato> getContratos() {
-		return contratos;
+	public synchronized ArrayList<Contrato> getContratos() {
+		return new ArrayList<>(contratos);
 	}
 
-	public void setContratos(ArrayList<Contrato> contratos) {
+	public synchronized void setContratos(ArrayList<Contrato> contratos) {
 		this.contratos = contratos;
 	}
 
-	public ArrayList<Factura> getFacturas() {
-		return facturas;
+	public synchronized ArrayList<Factura> getFacturas() {
+		return new ArrayList<>(facturas);
 	}
 
-	public void setFacturas(ArrayList<Factura> facturas) {
+	public synchronized void setFacturas(ArrayList<Factura> facturas) {
 		this.facturas = facturas;
 	}
 
@@ -107,7 +111,7 @@ public class EmpresaAltice {
 		return true;
 	}
 
-	public Persona iniciarSesion(String usuario, String contrasena) {
+	public synchronized Persona iniciarSesion(String usuario, String contrasena) {
 		Persona personaAux = null;
 		if (!estaVacio(usuario) && !estaVacio(contrasena)) {
 			int i = 0;
@@ -128,7 +132,7 @@ public class EmpresaAltice {
 		return personaAux;
 	}
 
-	public Persona buscarPersonaByUsuario(String usuario) {
+	public synchronized Persona buscarPersonaByUsuario(String usuario) {
 		Persona personaAux = null;
 		if (!estaVacio(usuario)) {
 			int i = 0;
@@ -145,7 +149,7 @@ public class EmpresaAltice {
 		return personaAux;
 	}
 
-	public void registrarPersona(Persona persona) {
+	public synchronized void registrarPersona(Persona persona) {
 		if (persona != null) {
 			if (!estaVacio(persona.getUsuario()) && buscarPersonaByUsuario(persona.getUsuario()) != null) {
 				return;
@@ -160,21 +164,21 @@ public class EmpresaAltice {
 		}
 	}
 
-	public void registrarServicio(Servicio servicio) {
+	public synchronized void registrarServicio(Servicio servicio) {
 		if (servicio != null && buscarServicioById(servicio.getIdServicio()) == null) {
 			this.servicios.add(servicio);
 			generadorIdServicio++;
 		}
 	}
 
-	public void registrarPlan(Plan plan) {
+	public synchronized void registrarPlan(Plan plan) {
 		if (plan != null && buscarPlanById(plan.getIdPlan()) == null) {
 			this.planes.add(plan);
 			generadorIdPlan++;
 		}
 	}
 
-	public void registrarContrato(Contrato contrato) {
+	public synchronized void registrarContrato(Contrato contrato) {
 		if (contrato != null && buscarContratoById(contrato.getIdContrato()) == null) {
 			boolean clienteActivo = contrato.getCliente() != null && contrato.getCliente().isEstado();
 			boolean planActivo = contrato.getPlan() != null && contrato.getPlan().isActivo();
@@ -200,7 +204,7 @@ public class EmpresaAltice {
 		}
 	}
 
-	public void registrarFactura(Factura factura) {
+	public synchronized void registrarFactura(Factura factura) {
 		if (factura != null && buscarFacturaById(factura.getIdFactura()) == null) {
 			this.facturas.add(factura);
 			generadorIdFactura++;
@@ -211,7 +215,7 @@ public class EmpresaAltice {
 		}
 	}
 
-	public int generarFacturasDelMes(Empleado solicitante, int mes, int anio) {
+	public synchronized int generarFacturasDelMes(Empleado solicitante, int mes, int anio) {
 		int generadas = 0;
 		if (solicitante instanceof Administrativo && solicitante.isEstado() && mes >= 1 && mes <= 12) {
 			LocalDate fechaEmision = LocalDate.of(anio, mes, 1);
@@ -240,7 +244,7 @@ public class EmpresaAltice {
 		return generadas;
 	}
 
-	public boolean registrarRecargaPrepago(String idContrato) {
+	public synchronized boolean registrarRecargaPrepago(String idContrato) {
 		Contrato contrato = buscarContratoById(idContrato);
 		if (contrato != null && contrato.isActivo() && contrato.esPrepago()) {
 			String idFac = "FAC-" + generadorIdFactura;
@@ -252,7 +256,7 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public void verificarSuspensiones() {
+	public synchronized void verificarSuspensiones() {
 		int i = 0;
 		while (i < contratos.size()) {
 			contratos.get(i).verificarSuspension();
@@ -260,7 +264,7 @@ public class EmpresaAltice {
 		}
 	}
 
-	public boolean cambiarEstadoCliente(String cedula, boolean estado) {
+	public synchronized boolean cambiarEstadoCliente(String cedula, boolean estado) {
 		Cliente cliente = buscarClienteByCedula(cedula);
 		if (cliente != null) {
 			cliente.setEstado(estado);
@@ -269,7 +273,7 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public boolean cambiarEstadoEmpleado(String cedula, boolean estado) {
+	public synchronized boolean cambiarEstadoEmpleado(String cedula, boolean estado) {
 		Empleado empleado = buscarEmpleadoByCedula(cedula);
 		if (empleado != null) {
 			empleado.setEstado(estado);
@@ -278,7 +282,7 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public boolean cambiarEstadoServicio(String idServicio, boolean activo) {
+	public synchronized boolean cambiarEstadoServicio(String idServicio, boolean activo) {
 		Servicio servicio = buscarServicioById(idServicio);
 		if (servicio != null) {
 			if (activo) {
@@ -290,7 +294,7 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public boolean cambiarEstadoPlan(String idPlan, boolean activo) {
+	public synchronized boolean cambiarEstadoPlan(String idPlan, boolean activo) {
 		Plan plan = buscarPlanById(idPlan);
 		if (plan != null) {
 			if (activo) {
@@ -302,7 +306,7 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public boolean cambiarEstadoContrato(String idContrato, boolean activo) {
+	public synchronized boolean cambiarEstadoContrato(String idContrato, boolean activo) {
 		Contrato contrato = buscarContratoById(idContrato);
 		if (contrato != null) {
 			if (activo) {
@@ -314,7 +318,7 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public Cliente buscarClienteByCedula(String cedula) {
+	public synchronized Cliente buscarClienteByCedula(String cedula) {
 		Cliente cliAux = null;
 		int i = 0;
 		boolean encontrado = false;
@@ -331,7 +335,7 @@ public class EmpresaAltice {
 		return cliAux;
 	}
 
-	public Empleado buscarEmpleadoByCedula(String cedula) {
+	public synchronized Empleado buscarEmpleadoByCedula(String cedula) {
 		Empleado empAux = null;
 		int i = 0;
 		boolean encontrado = false;
@@ -348,7 +352,7 @@ public class EmpresaAltice {
 		return empAux;
 	}
 
-	public Servicio buscarServicioById(String idServicio) {
+	public synchronized Servicio buscarServicioById(String idServicio) {
 		Servicio servAux = null;
 		int i = 0;
 		boolean encontrado = false;
@@ -364,7 +368,7 @@ public class EmpresaAltice {
 		return servAux;
 	}
 
-	public Plan buscarPlanById(String idPlan) {
+	public synchronized Plan buscarPlanById(String idPlan) {
 		Plan planAux = null;
 		int i = 0;
 		boolean encontrado = false;
@@ -380,7 +384,7 @@ public class EmpresaAltice {
 		return planAux;
 	}
 
-	public Contrato buscarContratoById(String id) {
+	public synchronized Contrato buscarContratoById(String id) {
 		Contrato contAux = null;
 		int i = 0;
 		boolean encontrado = false;
@@ -396,7 +400,7 @@ public class EmpresaAltice {
 		return contAux;
 	}
 
-	public Factura buscarFacturaById(String idFactura) {
+	public synchronized Factura buscarFacturaById(String idFactura) {
 		Factura factAux = null;
 		int i = 0;
 		boolean encontrado = false;
@@ -412,7 +416,7 @@ public class EmpresaAltice {
 		return factAux;
 	}
 
-	public ArrayList<Cliente> getClientes() {
+	public synchronized ArrayList<Cliente> getClientes() {
 		ArrayList<Cliente> listaClientes = new ArrayList<>();
 		int i = 0;
 		while (i < personas.size()) {
@@ -424,7 +428,7 @@ public class EmpresaAltice {
 		return listaClientes;
 	}
 
-	public ArrayList<Empleado> getEmpleados() {
+	public synchronized ArrayList<Empleado> getEmpleados() {
 		ArrayList<Empleado> listaEmpleados = new ArrayList<>();
 		int i = 0;
 		while (i < personas.size()) {
@@ -436,7 +440,7 @@ public class EmpresaAltice {
 		return listaEmpleados;
 	}
 
-	public ArrayList<Factura> getFacturasPendientes() {
+	public synchronized ArrayList<Factura> getFacturasPendientes() {
 		ArrayList<Factura> pendientes = new ArrayList<>();
 		int i = 0;
 		while (i < facturas.size()) {
@@ -448,7 +452,7 @@ public class EmpresaAltice {
 		return pendientes;
 	}
 
-	public String generarReportePeriodoYModalidad(LocalDate inicio, LocalDate fin, boolean esPrepago) {
+	public synchronized String generarReportePeriodoYModalidad(LocalDate inicio, LocalDate fin, boolean esPrepago) {
 		float totalFacturado = 0;
 		int cantidadContratos = 0;
 		String modalidad = "Postpago";
@@ -485,12 +489,11 @@ public class EmpresaAltice {
 				+ "\nContratos activos: " + cantidadContratos
 				+ "\nTotal facturado: RD$" + String.format("%.2f", totalFacturado);
 	}
-	
-	public boolean guardarDatos() {
-		try {
-			File archivo = new File(ARCHIVO);
-			FileOutputStream f = new FileOutputStream(archivo);
-			ObjectOutputStream oos = new ObjectOutputStream(f);
+
+	public synchronized boolean guardarDatos() {
+		File archivo = new File(ARCHIVO);
+		try (FileOutputStream f = new FileOutputStream(archivo);
+				ObjectOutputStream oos = new ObjectOutputStream(f)) {
 
 			oos.writeInt(generadorIdCliente);
 			oos.writeInt(generadorIdEmpleado);
@@ -534,7 +537,7 @@ public class EmpresaAltice {
 				i++;
 			}
 
-			oos.close();
+			System.out.println("Archivo guardado en: " + archivo.getAbsolutePath());
 			return true;
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -542,14 +545,13 @@ public class EmpresaAltice {
 		}
 	}
 
-	public boolean cargarDatos() {
+	public synchronized boolean cargarDatos() {
 		File archivo = new File(ARCHIVO);
 		if (!archivo.exists()) {
 			return false;
 		}
-		try {
-			FileInputStream f = new FileInputStream(archivo);
-			ObjectInputStream ois = new ObjectInputStream(f);
+		try (FileInputStream f = new FileInputStream(archivo);
+				ObjectInputStream ois = new ObjectInputStream(f)) {
 
 			int idCliente = ois.readInt();
 			int idEmpleado = ois.readInt();
@@ -598,8 +600,6 @@ public class EmpresaAltice {
 				i++;
 			}
 
-			ois.close();
-
 			generadorIdCliente = idCliente;
 			generadorIdEmpleado = idEmpleado;
 			generadorIdServicio = idServicio;
@@ -611,7 +611,7 @@ public class EmpresaAltice {
 			this.personas = personasLeidas;
 			this.contratos = contratosLeidos;
 			this.facturas = facturasLeidas;
-			System.out.println("Archivo guardado en: " + archivo.getAbsolutePath());
+			System.out.println("Archivo cargado desde: " + archivo.getAbsolutePath());
 			return true;
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -620,5 +620,5 @@ public class EmpresaAltice {
 			e.printStackTrace();
 			return false;
 		}
-	}	
+	}
 }
