@@ -29,10 +29,17 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.net.Socket;
 
 import logico.Administrativo;
 import logico.Contrato;
 import logico.EmpresaAltice;
+import servidor.ServidorRespaldo;
 
 public class AdministrativoVisual extends JFrame {
 
@@ -230,6 +237,13 @@ public class AdministrativoVisual extends JFrame {
 				enDesarrollo("Reportes");
 			}
 		});
+		
+		// Respaldo via socket TCP
+				crearModuloSimple("Respaldo", new ActionListener() {
+					public void actionPerformed(ActionEvent e) {
+						respaldarDatos();
+					}
+				});
 
 		menuLateral.add(Box.createVerticalGlue());
 		menuLateral.add(crearPanelSesion());
@@ -579,6 +593,35 @@ public class AdministrativoVisual extends JFrame {
 		if (option == JOptionPane.YES_OPTION) {
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
+		}
+	}
+	private void respaldarDatos() {
+		EmpresaAltice.getInstance().guardarDatos();
+
+		Socket sfd = null;
+		DataInputStream aux = null;
+		DataOutputStream salidaSocket = null;
+		try {
+			sfd = new Socket("127.0.0.1", 7000);
+			aux = new DataInputStream(new FileInputStream(new File(EmpresaAltice.ARCHIVO)));
+			salidaSocket = new DataOutputStream(sfd.getOutputStream());
+
+			int unByte;
+			while ((unByte = aux.read()) != -1) {
+				salidaSocket.write(unByte);
+			}
+
+			salidaSocket.flush();
+			aux.close();
+			salidaSocket.close();
+			sfd.close();
+
+			JOptionPane.showMessageDialog(this, "Respaldo enviado correctamente al servidor.",
+					"Respaldo", JOptionPane.INFORMATION_MESSAGE);
+		} catch (IOException e) {
+			JOptionPane.showMessageDialog(this,
+					"No se pudo conectar con el servidor de respaldo.\nVerifique que ServidorRespaldo este ejecutandose.",
+					"Error de conexion", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 
