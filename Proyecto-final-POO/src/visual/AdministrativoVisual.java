@@ -7,21 +7,28 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Image;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.net.Socket;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -29,17 +36,24 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.net.Socket;
+
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.labels.StandardPieSectionLabelGenerator;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.PiePlot;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.chart.renderer.category.StandardBarPainter;
+import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.data.general.DefaultPieDataset;
 
 import logico.Administrativo;
 import logico.Contrato;
 import logico.EmpresaAltice;
-import servidor.ServidorRespaldo;
+import logico.Plan;
 
 public class AdministrativoVisual extends JFrame {
 
@@ -48,6 +62,10 @@ public class AdministrativoVisual extends JFrame {
 	private JLabel lblClientes;
 	private JLabel lblContratos;
 	private JLabel lblPendientes;
+	private JLabel lblEstado;
+	private Thread hiloDashboard;
+	private DefaultCategoryDataset datasetPlanes;
+	private DefaultPieDataset datasetModalidad;
 	private JPanel menuLateral;
 	private ArrayList<JPanel> modulos = new ArrayList<JPanel>();
 	private Color negro = new Color(17, 17, 17);
@@ -87,6 +105,8 @@ public class AdministrativoVisual extends JFrame {
 		contentPane.add(derecha, BorderLayout.CENTER);
 
 		actualizarResumen();
+		hiloDashboard = new Thread(new ActualizadorDashboard(this, 5), "hilo-dashboard");
+		hiloDashboard.start();
 	}
 
 	// ------------------------------------------------------------------
@@ -182,6 +202,7 @@ public class AdministrativoVisual extends JFrame {
 				RegPlan reg = new RegPlan(null);
 				reg.setModal(true);
 				reg.setVisible(true);
+				actualizarResumen();
 			}
 		});
 		agregarOpcion(planes, "Listar planes", new ActionListener() {
@@ -189,6 +210,7 @@ public class AdministrativoVisual extends JFrame {
 				ListPlan list = new ListPlan();
 				list.setModal(true);
 				list.setVisible(true);
+				actualizarResumen();
 			}
 		});
 
@@ -231,19 +253,21 @@ public class AdministrativoVisual extends JFrame {
 			}
 		});
 
-		// Reportes (pendiente: vista de reportes)
+		// Reportes
 		crearModuloSimple("Reportes", new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				enDesarrollo("Reportes");
+				ReporteVisual rep = new ReporteVisual();
+				rep.setModal(true);
+				rep.setVisible(true);
 			}
 		});
-		
+
 		// Respaldo via socket TCP
-				crearModuloSimple("Respaldo", new ActionListener() {
-					public void actionPerformed(ActionEvent e) {
-						respaldarDatos();
-					}
-				});
+		crearModuloSimple("Respaldo", new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				respaldarDatos();
+			}
+		});
 
 		menuLateral.add(Box.createVerticalGlue());
 		menuLateral.add(crearPanelSesion());
@@ -437,6 +461,7 @@ public class AdministrativoVisual extends JFrame {
 		estilizarBotonContorno(btnCerrarSesion);
 		btnCerrarSesion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				detenerHiloDashboard();
 				EmpresaAltice.getInstance().guardarDatos();
 				Login login = new Login();
 				login.setVisible(true);
@@ -522,8 +547,9 @@ public class AdministrativoVisual extends JFrame {
 		JPanel contenedorTarjetas = new JPanel();
 		contenedorTarjetas.setOpaque(false);
 		contenedorTarjetas.setBorder(BorderFactory.createEmptyBorder(36, 0, 0, 0));
-		contenedorTarjetas.setLayout(new BorderLayout(0, 0));
+		contenedorTarjetas.setLayout(new BorderLayout(0, 24));
 		contenedorTarjetas.add(panelTarjetas, BorderLayout.NORTH);
+		contenedorTarjetas.add(crearPanelGraficas(), BorderLayout.CENTER);
 		centro.add(contenedorTarjetas, BorderLayout.CENTER);
 		return centro;
 	}
@@ -534,10 +560,7 @@ public class AdministrativoVisual extends JFrame {
 		barra.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, grisBorde));
 		barra.setLayout(new FlowLayout(FlowLayout.LEFT, 16, 6));
 
-		String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-		JLabel lblEstado = new JLabel("Administrativo: " + administrativo.getNombre()
-				+ "   |   Departamento: " + administrativo.getDepartamento()
-				+ "   |   Fecha: " + fecha);
+		lblEstado = new JLabel();
 		lblEstado.setForeground(grisOscuro);
 		lblEstado.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		barra.add(lblEstado);
@@ -563,6 +586,76 @@ public class AdministrativoVisual extends JFrame {
 		return tarjeta;
 	}
 
+	private JPanel crearPanelGraficas() {
+		JPanel panel = new JPanel();
+		panel.setOpaque(false);
+		panel.setLayout(new GridLayout(1, 2, 24, 0));
+
+		// Grafica 1: Barras - Contratos activos por plan
+		datasetPlanes = new DefaultCategoryDataset();
+		JFreeChart chartBarras = ChartFactory.createBarChart(
+				"Contratos activos por plan",
+				"Plan",
+				"Contratos",
+				datasetPlanes,
+				PlotOrientation.VERTICAL,
+				false,
+				true,
+				false);
+		chartBarras.setBackgroundPaint(blanco);
+		chartBarras.getTitle().setFont(new Font("Segoe UI", Font.BOLD, 15));
+		chartBarras.getTitle().setPaint(negro);
+
+		CategoryPlot plotBarras = chartBarras.getCategoryPlot();
+		plotBarras.setBackgroundPaint(blanco);
+		plotBarras.setOutlineVisible(false);
+		plotBarras.setRangeGridlinePaint(grisBorde);
+		plotBarras.setNoDataMessage("No hay contratos activos");
+		((NumberAxis) plotBarras.getRangeAxis()).setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+
+		BarRenderer renderer = (BarRenderer) plotBarras.getRenderer();
+		renderer.setSeriesPaint(0, negro);
+		renderer.setBarPainter(new StandardBarPainter());
+		renderer.setShadowVisible(false);
+
+		ChartPanel panelBarras = new ChartPanel(chartBarras);
+		panelBarras.setBackground(blanco);
+		panelBarras.setBorder(BorderFactory.createLineBorder(grisBorde, 1));
+		panel.add(panelBarras);
+
+		// Grafica 2: Pastel - Prepago vs Postpago
+		datasetModalidad = new DefaultPieDataset();
+		JFreeChart chartPastel = ChartFactory.createPieChart(
+				"Contratos activos por modalidad",
+				datasetModalidad,
+				true,
+				true,
+				false);
+		chartPastel.setBackgroundPaint(blanco);
+		chartPastel.getTitle().setFont(new Font("Segoe UI", Font.BOLD, 15));
+		chartPastel.getTitle().setPaint(negro);
+
+		PiePlot plotPastel = (PiePlot) chartPastel.getPlot();
+		plotPastel.setBackgroundPaint(blanco);
+		plotPastel.setOutlineVisible(false);
+		plotPastel.setShadowPaint(null);
+		plotPastel.setNoDataMessage("No hay contratos activos");
+		plotPastel.setSectionPaint("Postpago", negro);
+		plotPastel.setSectionPaint("Prepago", grisMedio);
+		plotPastel.setLabelBackgroundPaint(grisClaro);
+		plotPastel.setLabelOutlinePaint(grisBorde);
+		plotPastel.setLabelShadowPaint(null);
+		plotPastel.setLabelFont(new Font("Segoe UI", Font.PLAIN, 12));
+		plotPastel.setLabelGenerator(new StandardPieSectionLabelGenerator("{0}: {1} ({2})"));
+
+		ChartPanel panelPastel = new ChartPanel(chartPastel);
+		panelPastel.setBackground(blanco);
+		panelPastel.setBorder(BorderFactory.createLineBorder(grisBorde, 1));
+		panel.add(panelPastel);
+
+		return panel;
+	}
+
 	private int contarContratosActivos() {
 		ArrayList<Contrato> lista = EmpresaAltice.getInstance().getContratos();
 		int cantidad = 0;
@@ -576,25 +669,88 @@ public class AdministrativoVisual extends JFrame {
 		return cantidad;
 	}
 
-	private void actualizarResumen() {
+	public void actualizarResumen() {
 		EmpresaAltice empresa = EmpresaAltice.getInstance();
 		lblClientes.setText(String.valueOf(empresa.getClientes().size()));
 		lblContratos.setText(String.valueOf(contarContratosActivos()));
 		lblPendientes.setText(String.valueOf(empresa.getFacturasPendientes().size()));
+
+		String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		String hora = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+		lblEstado.setText("Administrativo: " + administrativo.getNombre()
+		+ "   |   Departamento: " + administrativo.getDepartamento()
+		+ "   |   Fecha: " + fecha
+		+ "   |   Ultima actualizacion: " + hora);
+
+		actualizarGraficas();
 	}
 
-	private void enDesarrollo(String modulo) {
-		JOptionPane.showMessageDialog(this, modulo + " todavia no esta disponible (en desarrollo)",
-				"Altice", JOptionPane.INFORMATION_MESSAGE);
+	private void actualizarGraficas() {
+		if (datasetPlanes == null || datasetModalidad == null) {
+			return;
+		}
+		EmpresaAltice empresa = EmpresaAltice.getInstance();
+		ArrayList<Plan> planes = empresa.getPlanes();
+		ArrayList<Contrato> contratos = empresa.getContratos();
+
+		datasetPlanes.clear();
+		int i = 0;
+		while (i < planes.size()) {
+			Plan plan = planes.get(i);
+			int cantidad = 0;
+			int j = 0;
+			while (j < contratos.size()) {
+				Contrato ct = contratos.get(j);
+				if (ct.isActivo() && ct.getPlan() != null
+						&& ct.getPlan().getIdPlan().equalsIgnoreCase(plan.getIdPlan())) {
+					cantidad++;
+				}
+				j++;
+			}
+			if (plan.isActivo() || cantidad > 0) {
+				datasetPlanes.addValue(cantidad, "Contratos", plan.getNombrePlan());
+			}
+			i++;
+		}
+
+		datasetModalidad.clear();
+		int postpago = 0;
+		int prepago = 0;
+		int k = 0;
+		while (k < contratos.size()) {
+			Contrato ct = contratos.get(k);
+			if (ct.isActivo()) {
+				if (ct.esPrepago()) {
+					prepago++;
+				} else {
+					postpago++;
+				}
+			}
+			k++;
+		}
+		if (postpago > 0) {
+			datasetModalidad.setValue("Postpago", postpago);
+		}
+		if (prepago > 0) {
+			datasetModalidad.setValue("Prepago", prepago);
+		}
 	}
 
 	private void salir() {
 		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
+			detenerHiloDashboard();
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
 		}
 	}
+
+	private void detenerHiloDashboard() {
+		if (hiloDashboard != null) {
+			hiloDashboard.interrupt();
+		}
+	}
+
 	private void respaldarDatos() {
 		EmpresaAltice.getInstance().guardarDatos();
 
