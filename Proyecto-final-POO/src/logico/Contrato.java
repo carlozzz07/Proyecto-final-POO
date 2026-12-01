@@ -150,6 +150,13 @@ public class Contrato implements Serializable {
 		return this.plan.getTipoPago();
 	}
 
+	public int getDiasVigencia() {
+		if (this.plan != null && this.plan.getDiasVigencia() > 0) {
+			return this.plan.getDiasVigencia();
+		}
+		return DIAS_INACTIVIDAD_PREPAGO;
+	}
+
 	public void agregarFactura(Factura factura) {
 		if (factura != null) {
 			boolean existe = false;
@@ -175,7 +182,7 @@ public class Contrato implements Serializable {
 			if (this.fechaUltimaActividad == null || fecha.isAfter(this.fechaUltimaActividad)) {
 				this.fechaUltimaActividad = fecha;
 			}
-			if (!LocalDate.now().isAfter(this.fechaUltimaActividad.plusDays(DIAS_INACTIVIDAD_PREPAGO))) {
+			if (!LocalDate.now().isAfter(this.fechaUltimaActividad.plusDays(getDiasVigencia()))) {
 				this.suspendido = false;
 				this.motivoSuspension = "";
 			}
@@ -214,7 +221,7 @@ public class Contrato implements Serializable {
 
 		if (esPrepago()) {
 			if (this.fechaUltimaActividad != null
-					&& LocalDate.now().isAfter(this.fechaUltimaActividad.plusDays(DIAS_INACTIVIDAD_PREPAGO))) {
+					&& LocalDate.now().isAfter(this.fechaUltimaActividad.plusDays(getDiasVigencia()))) {
 				this.suspendido = true;
 				this.motivoSuspension = "Inactividad";
 				return true;
@@ -288,4 +295,5 @@ public class Contrato implements Serializable {
 		}
 		return true;
 	}
+
 }

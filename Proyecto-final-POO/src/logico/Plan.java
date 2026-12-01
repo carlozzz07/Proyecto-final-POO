@@ -13,6 +13,8 @@ public class Plan implements Serializable {
 	private boolean esPrepago;
 	private ArrayList<Servicio> servicios;
 	private boolean activo;
+	private float descuento;
+	private int diasVigencia;
 
 	public Plan(String idPlan, String nombrePlan, String descripcion, boolean esPrepago) {
 		super();
@@ -105,7 +107,19 @@ public class Plan implements Serializable {
 		return true;
 	}
 
-	public float calcularPrecio() {
+	public float getDescuento() {
+		return descuento;
+	}
+
+	public boolean setDescuento(float descuento) {
+		if (Float.isNaN(descuento) || descuento < 0 || descuento > 100) {
+			return false;
+		}
+		this.descuento = descuento;
+		return true;
+	}
+
+	public float calcularPrecioSinDescuento() {
 		float total = 0;
 		int i = 0;
 		while (i < servicios.size()) {
@@ -117,11 +131,28 @@ public class Plan implements Serializable {
 		return total;
 	}
 
+	public float calcularPrecio() {
+		float total = calcularPrecioSinDescuento();
+		return total - total * descuento / 100;
+	}
+
 	public String getTipoPago() {
 		if (this.esPrepago) {
 			return "Prepago";
 		} else {
 			return "Postpago";
 		}
+	}
+	
+	public int getDiasVigencia() {
+		return diasVigencia;
+	}
+
+	public boolean setDiasVigencia(int diasVigencia) {
+		if (diasVigencia < 1 || diasVigencia > 3650) {
+			return false;
+		}
+		this.diasVigencia = diasVigencia;
+		return true;
 	}
 }

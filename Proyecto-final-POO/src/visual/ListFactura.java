@@ -587,7 +587,7 @@ public class ListFactura extends JDialog {
 		int option = JOptionPane.showConfirmDialog(null,
 				"Se revisaran todos los contratos:\n"
 						+ "- Postpago: se suspenden con facturas vencidas y se cancelan con 3 facturas vencidas o 3 meses de atraso.\n"
-						+ "- Prepago: se suspenden tras " + Contrato.DIAS_INACTIVIDAD_PREPAGO + " dias sin actividad.\n\n"
+						+ "- Prepago: se suspenden al terminar la vigencia de su plan sin recarga.\n\n"
 						+ "Desea continuar?",
 				"Verificar suspensiones", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {

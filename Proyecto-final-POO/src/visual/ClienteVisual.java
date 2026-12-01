@@ -14,6 +14,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
@@ -24,6 +25,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 
 import logico.Cliente;
 import logico.Contrato;
@@ -36,6 +39,7 @@ public class ClienteVisual extends JFrame {
 	private JLabel lblContratosActivos;
 	private JLabel lblContratosTotal;
 	private JLabel lblDeuda;
+	private JLabel lblEstado;
 	private Thread hiloDashboard;
 	private Color negro = new Color(17, 17, 17);
 	private Color grisOscuro = new Color(51, 51, 51);
@@ -129,6 +133,15 @@ public class ClienteVisual extends JFrame {
 		panelDerecho.setOpaque(false);
 		panelDerecho.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 16));
 		encabezado.add(panelDerecho, BorderLayout.EAST);
+		
+		JButton btnConfiguracion = new JButton("Configuracion");
+		estilizarBotonContorno(btnConfiguracion);
+		btnConfiguracion.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				abrirConfiguracion();
+			}
+		});
+		panelDerecho.add(btnConfiguracion);
 
 		JButton btnCerrarSesion = new JButton("Cerrar sesion");
 		estilizarBotonContorno(btnCerrarSesion);
@@ -201,9 +214,7 @@ public class ClienteVisual extends JFrame {
 		barra.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, grisBorde));
 		barra.setLayout(new FlowLayout(FlowLayout.LEFT, 16, 6));
 
-		String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-		JLabel lblEstado = new JLabel("Cliente: " + cliente.getNombre()
-				+ "   |   Fecha: " + fecha);
+		lblEstado = new JLabel();
 		lblEstado.setForeground(grisOscuro);
 		lblEstado.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		barra.add(lblEstado);
@@ -276,6 +287,11 @@ public class ClienteVisual extends JFrame {
 		lblContratosActivos.setText(String.valueOf(contarContratosActivos()));
 		lblContratosTotal.setText(String.valueOf(cliente.getContratos().size()));
 		lblDeuda.setText("RD$ " + String.format("%,.2f", cliente.calcularDeudaTotal()));
+		String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		String hora = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+		lblEstado.setText("Cliente: " + cliente.getNombre()
+				+ "   |   Fecha: " + fecha
+				+ "   |   Hora: " + hora);
 	}
 
 	private void detenerHiloDashboard() {
@@ -291,6 +307,63 @@ public class ClienteVisual extends JFrame {
 			Login.detenerVerificadorSuspensiones();
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
+		}
+	}
+	
+	private void abrirConfiguracion() {
+		JTextField txtUsuario = new JTextField(cliente.getUsuario());
+		JPasswordField pwdActual = new JPasswordField();
+		JPasswordField pwdNueva = new JPasswordField();
+		JPasswordField pwdConfirmar = new JPasswordField();
+
+		JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
+		panel.add(new JLabel("Usuario"));
+		panel.add(txtUsuario);
+		panel.add(new JLabel("Contrasena actual"));
+		panel.add(pwdActual);
+		panel.add(new JLabel("Nueva contrasena (opcional)"));
+		panel.add(pwdNueva);
+		panel.add(new JLabel("Confirmar nueva contrasena"));
+		panel.add(pwdConfirmar);
+
+		boolean terminado = false;
+		while (!terminado) {
+			int opcion = JOptionPane.showConfirmDialog(this, panel, "Configuracion de cuenta",
+					JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+			if (opcion != JOptionPane.OK_OPTION) {
+				terminado = true;
+			} else {
+				String nueva = new String(pwdNueva.getPassword());
+				String confirmar = new String(pwdConfirmar.getPassword());
+				String error = null;
+
+				if (!nueva.equals(confirmar)) {
+					error = "La confirmacion no coincide con la nueva contrasena";
+					pwdNueva.setText("");
+					pwdConfirmar.setText("");
+				} else {
+					error = EmpresaAltice.getInstance().cambiarCredenciales(cliente,
+							new String(pwdActual.getPassword()), txtUsuario.getText(), nueva);
+					if (error != null) {
+						if (error.contains("actual")) {
+							pwdActual.setText("");
+						} else if (error.contains("usuario")) {
+							txtUsuario.setText(cliente.getUsuario());
+						} else {
+							pwdNueva.setText("");
+							pwdConfirmar.setText("");
+						}
+					}
+				}
+
+				if (error != null) {
+					JOptionPane.showMessageDialog(this, error, "Error", JOptionPane.ERROR_MESSAGE);
+				} else {
+					JOptionPane.showMessageDialog(this, "Credenciales actualizadas correctamente",
+							"Informacion", JOptionPane.INFORMATION_MESSAGE);
+					terminado = true;
+				}
+			}
 		}
 	}
 
