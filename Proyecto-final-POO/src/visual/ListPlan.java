@@ -235,6 +235,9 @@ public class ListPlan extends JDialog {
 				texto = texto + ", ";
 			}
 			texto = texto + lista.get(i).getNombre();
+			if (!lista.get(i).isActivo()) {
+				texto = texto + " (inactivo)";
+			}
 			i++;
 		}
 		return texto;

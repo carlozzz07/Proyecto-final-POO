@@ -75,6 +75,8 @@ public class AdministrativoVisual extends JFrame {
 	private Color grisBorde = new Color(220, 220, 220);
 	private Color grisClaro = new Color(242, 242, 242);
 	private Color blanco = Color.WHITE;
+	private Color azulPastel = new Color(167, 199, 231);
+	private Color verdePastel = new Color(170, 222, 176);
 
 	public AdministrativoVisual(Administrativo administrativo) {
 		this.administrativo = administrativo;
@@ -614,7 +616,8 @@ public class AdministrativoVisual extends JFrame {
 		((NumberAxis) plotBarras.getRangeAxis()).setStandardTickUnits(NumberAxis.createIntegerTickUnits());
 
 		BarRenderer renderer = (BarRenderer) plotBarras.getRenderer();
-		renderer.setSeriesPaint(0, negro);
+		renderer.setSeriesPaint(0, azulPastel);
+		renderer.setSeriesPaint(1, verdePastel);
 		renderer.setBarPainter(new StandardBarPainter());
 		renderer.setShadowVisible(false);
 
@@ -640,8 +643,8 @@ public class AdministrativoVisual extends JFrame {
 		plotPastel.setOutlineVisible(false);
 		plotPastel.setShadowPaint(null);
 		plotPastel.setNoDataMessage("No hay contratos activos");
-		plotPastel.setSectionPaint("Postpago", negro);
-		plotPastel.setSectionPaint("Prepago", grisMedio);
+		plotPastel.setSectionPaint("Postpago", azulPastel);
+		plotPastel.setSectionPaint("Prepago", verdePastel);
 		plotPastel.setLabelBackgroundPaint(grisClaro);
 		plotPastel.setLabelOutlinePaint(grisBorde);
 		plotPastel.setLabelShadowPaint(null);

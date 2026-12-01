@@ -246,7 +246,13 @@ public class RegPlan extends JDialog {
 	}
 
 	private Object[] fila(Servicio s) {
-		return new Object[] {s.getIdServicio(), s.getTipo(), s.getNombre(), String.format("%,.2f", s.calcularCosto())};
+		String nombre = s.getNombre();
+		String costo = String.format("%,.2f", s.calcularCosto());
+		if (!s.isActivo()) {
+			nombre = nombre + " (inactivo)";
+			costo = "-";
+		}
+		return new Object[] {s.getIdServicio(), s.getTipo(), nombre, costo};
 	}
 
 	private void refrescarTablas() {
@@ -267,10 +273,12 @@ public class RegPlan extends JDialog {
 		i = 0;
 		while (i < enPlan.size()) {
 			modeloPlan.addRow(fila(enPlan.get(i)));
-			total += enPlan.get(i).calcularCosto();
+			if (enPlan.get(i).isActivo()) {
+				total += enPlan.get(i).calcularCosto();
+			}
 			i++;
 		}
-		lblPrecio.setText("Precio mensual del plan (sin ITBIS): RD$ " + String.format("%,.2f", total));
+		lblPrecio.setText("Precio mensual del plan (sin ITBIS, solo servicios activos): RD$ " + String.format("%,.2f", total));
 	}
 
 	private void agregarServicio() {

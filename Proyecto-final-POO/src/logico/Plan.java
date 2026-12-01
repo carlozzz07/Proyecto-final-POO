@@ -109,7 +109,9 @@ public class Plan implements Serializable {
 		float total = 0;
 		int i = 0;
 		while (i < servicios.size()) {
-			total += servicios.get(i).calcularCosto();
+			if (servicios.get(i).isActivo()) {
+				total += servicios.get(i).calcularCosto();
+			}
 			i++;
 		}
 		return total;

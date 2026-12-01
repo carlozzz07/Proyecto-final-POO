@@ -196,7 +196,21 @@ public class ListCliente extends JDialog {
 			if (!cliente.isEstado()) {
 				accion = "activar";
 			}
-			int option = JOptionPane.showConfirmDialog(null, "Desea " + accion + " al cliente " + cliente.getNombre() + "?",
+			String aviso = "";
+			if (cliente.isEstado()) {
+				int activos = 0;
+				int i = 0;
+				while (i < cliente.getContratos().size()) {
+					if (cliente.getContratos().get(i).isActivo()) {
+						activos++;
+					}
+					i++;
+				}
+				if (activos > 0) {
+					aviso = "\nTiene " + activos + " contrato(s) activo(s): no se le facturara mientras este inactivo.";
+				}
+			}
+			int option = JOptionPane.showConfirmDialog(null, "Desea " + accion + " al cliente " + cliente.getNombre() + "?" + aviso,
 					"Confirmacion", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();

@@ -231,6 +231,9 @@ public class RegContrato extends JDialog {
 				servicios = servicios + ", ";
 			}
 			servicios = servicios + lista.get(i).getNombre();
+			if (!lista.get(i).isActivo()) {
+				servicios = servicios + " (inactivo, no se cobra)";
+			}
 			i++;
 		}
 		float precio = p.calcularPrecio();

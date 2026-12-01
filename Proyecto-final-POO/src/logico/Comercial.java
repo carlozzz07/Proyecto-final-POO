@@ -9,6 +9,7 @@ public class Comercial extends Empleado {
 	private float porcentajeComision;
 	private float metaMensual;
 	private float ventasDelMes;
+	private LocalDate periodoVentas;
 
 	public Comercial(String id, String cedula, String nombre, String telefono, String direccion,
 			String usuario, String contrasena, LocalDate fechaEntrada, float sueldoBase,
@@ -17,6 +18,7 @@ public class Comercial extends Empleado {
 		this.porcentajeComision = porcentajeComision;
 		this.metaMensual = metaMensual;
 		this.ventasDelMes = 0.0f;
+		this.periodoVentas = LocalDate.now().withDayOfMonth(1);
 	}
 
 	public float getPorcentajeComision() {
@@ -43,7 +45,18 @@ public class Comercial extends Empleado {
 		return true;
 	}
 
+	private void verificarPeriodo() {
+		LocalDate inicioMes = LocalDate.now().withDayOfMonth(1);
+		if (periodoVentas == null) {
+			periodoVentas = inicioMes;
+		} else if (periodoVentas.isBefore(inicioMes)) {
+			ventasDelMes = 0.0f;
+			periodoVentas = inicioMes;
+		}
+	}
+
 	public float getVentasDelMes() {
+		verificarPeriodo();
 		return ventasDelMes;
 	}
 
@@ -51,16 +64,18 @@ public class Comercial extends Empleado {
 		if (monto <= 0) {
 			return false;
 		}
+		verificarPeriodo();
 		ventasDelMes = ventasDelMes + monto;
 		return true;
 	}
 
 	public void reiniciarVentasDelMes() {
 		ventasDelMes = 0.0f;
+		periodoVentas = LocalDate.now().withDayOfMonth(1);
 	}
 
 	public boolean cumplioMeta() {
-		return ventasDelMes >= metaMensual;
+		return getVentasDelMes() >= metaMensual;
 	}
 
 	@Override
@@ -70,7 +85,7 @@ public class Comercial extends Empleado {
 
 	@Override
 	public float calcularSueldo() {
-		return getSueldoBase() + (ventasDelMes * porcentajeComision / 100);
+		return getSueldoBase() + (getVentasDelMes() * porcentajeComision / 100);
 	}
 
 	@Override

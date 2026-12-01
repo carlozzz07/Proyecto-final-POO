@@ -190,7 +190,7 @@ public class EmpresaAltice {
 
 				contrato.getCliente().agregarContrato(contrato);
 
-				if (contrato.getComercial() != null) {
+				if (contrato.getComercial() != null && esDelMesActual(contrato.getFechaInicio())) {
 					contrato.getComercial().registrarVenta(contrato.getPlan().calcularPrecio());
 				}
 
@@ -202,6 +202,11 @@ public class EmpresaAltice {
 				}
 			}
 		}
+	}
+
+	private boolean esDelMesActual(LocalDate fecha) {
+		LocalDate hoy = LocalDate.now();
+		return fecha != null && fecha.getYear() == hoy.getYear() && fecha.getMonthValue() == hoy.getMonthValue();
 	}
 
 	public synchronized void registrarFactura(Factura factura) {
@@ -219,15 +224,17 @@ public class EmpresaAltice {
 		int generadas = 0;
 		if (solicitante instanceof Administrativo && solicitante.isEstado() && mes >= 1 && mes <= 12) {
 			LocalDate fechaEmision = LocalDate.of(anio, mes, 1);
+			LocalDate finDelPeriodo = fechaEmision.withDayOfMonth(fechaEmision.lengthOfMonth());
 			int i = 0;
 			while (i < personas.size()) {
-				if (personas.get(i) instanceof Cliente) {
+				if (personas.get(i) instanceof Cliente && personas.get(i).isEstado()) {
 					Cliente cliente = (Cliente) personas.get(i);
 					ArrayList<Contrato> contratosCliente = cliente.getContratos();
 					int j = 0;
 					while (j < contratosCliente.size()) {
 						Contrato contrato = contratosCliente.get(j);
 						if (contrato.isActivo() && !contrato.esPrepago()
+								&& !contrato.getFechaInicio().isAfter(finDelPeriodo)
 								&& !contrato.tieneFacturaEnPeriodo(mes, anio)) {
 							String idFac = "FAC-" + generadorIdFactura;
 							String ncf = String.format("B01%08d", generadorIdFactura);
