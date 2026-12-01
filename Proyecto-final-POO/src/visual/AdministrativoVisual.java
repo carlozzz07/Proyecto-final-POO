@@ -15,7 +15,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -107,7 +106,8 @@ public class AdministrativoVisual extends JFrame {
 		contentPane.add(derecha, BorderLayout.CENTER);
 
 		actualizarResumen();
-		hiloDashboard = new Thread(new ActualizadorDashboard(this, 5), "hilo-dashboard");
+		hiloDashboard = new Thread(new ActualizadorDashboard(this, 2), "hilo-dashboard");
+		hiloDashboard.setDaemon(true);
 		hiloDashboard.start();
 	}
 
@@ -743,6 +743,7 @@ public class AdministrativoVisual extends JFrame {
 		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			detenerHiloDashboard();
+			Login.detenerVerificadorSuspensiones();
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
 		}
@@ -758,20 +759,21 @@ public class AdministrativoVisual extends JFrame {
 		EmpresaAltice.getInstance().guardarDatos();
 
 		Socket sfd = null;
-		DataInputStream aux = null;
+		FileInputStream entradaArchivo = null;
 		DataOutputStream salidaSocket = null;
 		try {
 			sfd = new Socket("127.0.0.1", 7000);
-			aux = new DataInputStream(new FileInputStream(new File(EmpresaAltice.ARCHIVO)));
+			entradaArchivo = new FileInputStream(new File(EmpresaAltice.ARCHIVO));
 			salidaSocket = new DataOutputStream(sfd.getOutputStream());
 
-			int unByte;
-			while ((unByte = aux.read()) != -1) {
-				salidaSocket.write(unByte);
+			byte[] buffer = new byte[4096];
+			int bytesLeidos;
+			while ((bytesLeidos = entradaArchivo.read(buffer)) != -1) {
+				salidaSocket.write(buffer, 0, bytesLeidos);
 			}
 
 			salidaSocket.flush();
-			aux.close();
+			entradaArchivo.close();
 			salidaSocket.close();
 			sfd.close();
 

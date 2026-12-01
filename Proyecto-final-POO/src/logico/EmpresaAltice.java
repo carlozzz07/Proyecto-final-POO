@@ -19,6 +19,7 @@ public class EmpresaAltice {
 	private ArrayList<Plan> planes;
 	private ArrayList<Contrato> contratos;
 	private ArrayList<Factura> facturas;
+	private boolean vencimientosAjustados;
 
 	public static int generadorIdCliente = 1;
 	public static int generadorIdEmpleado = 1;
@@ -34,6 +35,7 @@ public class EmpresaAltice {
 		this.planes = new ArrayList<>();
 		this.contratos = new ArrayList<>();
 		this.facturas = new ArrayList<>();
+		this.vencimientosAjustados = false;
 
 		if (!cargarDatos()) {
 			Administrativo adminInicial = new Administrativo("E-" + generadorIdEmpleado, "00000000001",
@@ -47,6 +49,12 @@ public class EmpresaAltice {
 			registrarPersona(comercialInicial);
 
 			guardarDatos();
+		} else {
+			int cambios = verificarSuspensiones();
+			if (cambios == 0 && vencimientosAjustados) {
+				guardarDatos();
+			}
+			vencimientosAjustados = false;
 		}
 	}
 
@@ -172,7 +180,8 @@ public class EmpresaAltice {
 	}
 
 	public synchronized void registrarPlan(Plan plan) {
-		if (plan != null && buscarPlanById(plan.getIdPlan()) == null) {
+		if (plan != null && plan.getServicios() != null && plan.getServicios().size() > 0
+				&& buscarPlanById(plan.getIdPlan()) == null) {
 			this.planes.add(plan);
 			generadorIdPlan++;
 		}
@@ -224,7 +233,10 @@ public class EmpresaAltice {
 		int generadas = 0;
 		if (solicitante instanceof Administrativo && solicitante.isEstado() && mes >= 1 && mes <= 12) {
 			LocalDate fechaEmision = LocalDate.of(anio, mes, 1);
-			LocalDate finDelPeriodo = fechaEmision.withDayOfMonth(fechaEmision.lengthOfMonth());
+			LocalDate mesActual = LocalDate.now().withDayOfMonth(1);
+			if (fechaEmision.isAfter(mesActual)) {
+				return 0;
+			}
 			int i = 0;
 			while (i < personas.size()) {
 				if (personas.get(i) instanceof Cliente && personas.get(i).isEstado()) {
@@ -234,7 +246,8 @@ public class EmpresaAltice {
 					while (j < contratosCliente.size()) {
 						Contrato contrato = contratosCliente.get(j);
 						if (contrato.isActivo() && !contrato.esPrepago()
-								&& !contrato.getFechaInicio().isAfter(finDelPeriodo)
+								&& contrato.getFechaInicio() != null
+								&& !fechaEmision.isBefore(contrato.getFechaInicio().withDayOfMonth(1))
 								&& !contrato.tieneFacturaEnPeriodo(mes, anio)) {
 							String idFac = "FAC-" + generadorIdFactura;
 							String ncf = String.format("B01%08d", generadorIdFactura);
@@ -263,12 +276,41 @@ public class EmpresaAltice {
 		return false;
 	}
 
-	public synchronized void verificarSuspensiones() {
+	public synchronized int verificarSuspensiones() {
+		int cambios = 0;
 		int i = 0;
 		while (i < contratos.size()) {
-			contratos.get(i).verificarSuspension();
+			Contrato contrato = contratos.get(i);
+			boolean activoAntes = contrato.isActivo();
+			boolean suspendidoAntes = contrato.isSuspendido();
+			contrato.verificarSuspension();
+			if (activoAntes != contrato.isActivo() || suspendidoAntes != contrato.isSuspendido()) {
+				cambios++;
+			}
 			i++;
 		}
+		if (cambios > 0) {
+			guardarDatos();
+		}
+		return cambios;
+	}
+
+	private int ajustarVencimientosPostpago() {
+		int ajustadas = 0;
+		int i = 0;
+		while (i < facturas.size()) {
+			Factura f = facturas.get(i);
+			if (f != null && !f.isPagada() && f.getFechaEmision() != null
+					&& (f.getContrato() == null || !f.getContrato().esPrepago())) {
+				LocalDate vencimientoEsperado = f.getFechaEmision().plusMonths(1);
+				if (!vencimientoEsperado.equals(f.getFechaVencimiento())) {
+					f.setFechaVencimiento(vencimientoEsperado);
+					ajustadas++;
+				}
+			}
+			i++;
+		}
+		return ajustadas;
 	}
 
 	public synchronized boolean cambiarEstadoCliente(String cedula, boolean estado) {
@@ -618,6 +660,7 @@ public class EmpresaAltice {
 			this.personas = personasLeidas;
 			this.contratos = contratosLeidos;
 			this.facturas = facturasLeidas;
+			this.vencimientosAjustados = ajustarVencimientosPostpago() > 0;
 			System.out.println("Archivo cargado desde: " + archivo.getAbsolutePath());
 			return true;
 		} catch (IOException e) {

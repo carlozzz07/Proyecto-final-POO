@@ -77,7 +77,6 @@ public class GenerarFactura extends JDialog {
 		int anioActual = LocalDate.now().getYear();
 		cbxAnio.addItem(anioActual - 1);
 		cbxAnio.addItem(anioActual);
-		cbxAnio.addItem(anioActual + 1);
 		cbxAnio.setSelectedItem(anioActual);
 		estilizarCombo(cbxAnio);
 		cbxAnio.setBounds(250, 92, 190, 38);
@@ -114,6 +113,14 @@ public class GenerarFactura extends JDialog {
 	private void generar() {
 		int mes = cbxMes.getSelectedIndex() + 1;
 		int anio = (Integer) cbxAnio.getSelectedItem();
+
+		LocalDate periodo = LocalDate.of(anio, mes, 1);
+		LocalDate mesActual = LocalDate.now().withDayOfMonth(1);
+		if (periodo.isAfter(mesActual)) {
+			JOptionPane.showMessageDialog(null, "No se pueden generar facturas para un periodo futuro.",
+					"Validacion", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
 
 		EmpresaAltice empresa = EmpresaAltice.getInstance();
 		int cantidad = empresa.generarFacturasDelMes(solicitante, mes, anio);

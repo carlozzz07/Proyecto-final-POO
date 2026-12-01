@@ -37,7 +37,7 @@ public class Factura implements Serializable {
 			this.fechaPago = this.fechaEmision;
 			this.pagada = true;
 		} else {
-			this.fechaVencimiento = this.fechaEmision.plusDays(15);
+			this.fechaVencimiento = this.fechaEmision.plusMonths(1);
 			this.fechaPago = null;
 			this.pagada = false;
 		}

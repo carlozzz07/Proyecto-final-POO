@@ -11,6 +11,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -27,8 +29,11 @@ import logico.Cliente;
 import logico.Comercial;
 import logico.EmpresaAltice;
 import logico.Persona;
+import logico.VerificadorSuspensionAuto;
 
 public class Login extends JFrame {
+
+	private static Thread hiloSuspensiones;
 
 	private JPanel contentPane;
 	private JTextField txtUsuario;
@@ -42,6 +47,7 @@ public class Login extends JFrame {
 
 	public static void main(String[] args) {
 		EmpresaAltice.getInstance();
+		iniciarVerificadorSuspensiones();
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
 				try {
@@ -54,9 +60,29 @@ public class Login extends JFrame {
 		});
 	}
 
+	public static void iniciarVerificadorSuspensiones() {
+		if (hiloSuspensiones == null || !hiloSuspensiones.isAlive()) {
+			hiloSuspensiones = new Thread(new VerificadorSuspensionAuto(30), "hilo-suspensiones");
+			hiloSuspensiones.setDaemon(true);
+			hiloSuspensiones.start();
+		}
+	}
+
+	public static void detenerVerificadorSuspensiones() {
+		if (hiloSuspensiones != null) {
+			hiloSuspensiones.interrupt();
+		}
+	}
+
 	public Login() {
 		setTitle("Altice - Iniciar sesion");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				salir();
+			}
+		});
 		setBounds(100, 100, 760, 480);
 		setLocationRelativeTo(null);
 		setResizable(false);
@@ -149,11 +175,16 @@ public class Login extends JFrame {
 		btnSalir.setBounds(50, 372, 340, 30);
 		btnSalir.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				System.exit(0);
+				salir();
 			}
 		});
 		panel.add(btnSalir);
 		return panel;
+	}
+
+	private void salir() {
+		detenerVerificadorSuspensiones();
+		System.exit(0);
 	}
 
 	private void estilizarCampo(JTextField campo) {

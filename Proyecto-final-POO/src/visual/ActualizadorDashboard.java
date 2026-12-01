@@ -4,11 +4,20 @@ import javax.swing.SwingUtilities;
 
 public class ActualizadorDashboard implements Runnable {
 
-	private AdministrativoVisual ventana;
+	private Runnable accionRefresco;
 	private int intervaloSegundos;
 
-	public ActualizadorDashboard(AdministrativoVisual ventana, int intervaloSegundos) {
-		this.ventana = ventana;
+	public ActualizadorDashboard(final AdministrativoVisual ventana, int intervaloSegundos) {
+		this(new Runnable() {
+			@Override
+			public void run() {
+				ventana.actualizarResumen();
+			}
+		}, intervaloSegundos);
+	}
+
+	public ActualizadorDashboard(Runnable accionRefresco, int intervaloSegundos) {
+		this.accionRefresco = accionRefresco;
 		this.intervaloSegundos = intervaloSegundos;
 	}
 
@@ -17,12 +26,7 @@ public class ActualizadorDashboard implements Runnable {
 		while (!Thread.currentThread().isInterrupted()) {
 			try {
 				Thread.sleep(intervaloSegundos * 1000L);
-				SwingUtilities.invokeLater(new Runnable() {
-					@Override
-					public void run() {
-						ventana.actualizarResumen();
-					}
-				});
+				SwingUtilities.invokeLater(accionRefresco);
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
 				return;

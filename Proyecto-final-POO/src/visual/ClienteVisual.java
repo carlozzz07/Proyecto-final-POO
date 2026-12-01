@@ -36,6 +36,7 @@ public class ClienteVisual extends JFrame {
 	private JLabel lblContratosActivos;
 	private JLabel lblContratosTotal;
 	private JLabel lblDeuda;
+	private Thread hiloDashboard;
 	private Color negro = new Color(17, 17, 17);
 	private Color grisOscuro = new Color(51, 51, 51);
 	private Color grisMedio = new Color(110, 110, 110);
@@ -65,6 +66,15 @@ public class ClienteVisual extends JFrame {
 		contentPane.add(crearCentro(), BorderLayout.CENTER);
 		contentPane.add(crearBarraEstado(), BorderLayout.SOUTH);
 		actualizarResumen();
+
+		hiloDashboard = new Thread(new ActualizadorDashboard(new Runnable() {
+			@Override
+			public void run() {
+				actualizarResumen();
+			}
+		}, 2), "hilo-dashboard-cliente");
+		hiloDashboard.setDaemon(true);
+		hiloDashboard.start();
 	}
 
 	private JPanel crearEncabezado() {
@@ -104,6 +114,17 @@ public class ClienteVisual extends JFrame {
 		});
 		panelIzquierdo.add(btnMisFacturas);
 
+		JButton btnCatalogoPlanes = new JButton("Catalogo de planes");
+		estilizarBotonMenu(btnCatalogoPlanes);
+		btnCatalogoPlanes.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				ListPlan catalogo = new ListPlan(true);
+				catalogo.setModal(true);
+				catalogo.setVisible(true);
+			}
+		});
+		panelIzquierdo.add(btnCatalogoPlanes);
+
 		JPanel panelDerecho = new JPanel();
 		panelDerecho.setOpaque(false);
 		panelDerecho.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 16));
@@ -113,6 +134,7 @@ public class ClienteVisual extends JFrame {
 		estilizarBotonContorno(btnCerrarSesion);
 		btnCerrarSesion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				detenerHiloDashboard();
 				EmpresaAltice.getInstance().guardarDatos();
 				Login login = new Login();
 				login.setVisible(true);
@@ -250,15 +272,23 @@ public class ClienteVisual extends JFrame {
 		return cantidad;
 	}
 
-	private void actualizarResumen() {
+	public void actualizarResumen() {
 		lblContratosActivos.setText(String.valueOf(contarContratosActivos()));
 		lblContratosTotal.setText(String.valueOf(cliente.getContratos().size()));
 		lblDeuda.setText("RD$ " + String.format("%,.2f", cliente.calcularDeudaTotal()));
 	}
 
+	private void detenerHiloDashboard() {
+		if (hiloDashboard != null) {
+			hiloDashboard.interrupt();
+		}
+	}
+
 	private void salir() {
 		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
+			detenerHiloDashboard();
+			Login.detenerVerificadorSuspensiones();
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
 		}

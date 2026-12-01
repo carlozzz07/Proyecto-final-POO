@@ -52,12 +52,30 @@ public class ListPlan extends JDialog {
 	public static DefaultTableModel model;
 	public static Object row[];
 	private static JTextField txtBuscar;
+	private static boolean soloActivos = false;
+	private boolean soloLectura;
+	private JButton detallebtn;
 	private JButton updatebtn;
 	private JButton estadobtn;
 	private Plan plan = null;
 
 	public ListPlan() {
-		setTitle("Altice - Listado de Planes");
+		this(false);
+	}
+
+	public ListPlan(boolean soloLectura) {
+		this.soloLectura = soloLectura;
+		soloActivos = soloLectura;
+
+		String titulo = "Listado de planes";
+		String subtitulo = "Seleccione un plan para actualizarlo o cambiar su estado";
+		if (soloLectura) {
+			titulo = "Catalogo de planes";
+			subtitulo = "Consulte los planes disponibles y el detalle de los servicios incluidos";
+			setTitle("Altice - Catalogo de Planes");
+		} else {
+			setTitle("Altice - Listado de Planes");
+		}
 		setBounds(100, 100, 1040, 560);
 		setLocationRelativeTo(null);
 
@@ -66,8 +84,7 @@ public class ListPlan extends JDialog {
 		contentPane.setLayout(new BorderLayout(0, 0));
 		setContentPane(contentPane);
 
-		contentPane.add(crearEncabezado("Listado de planes",
-				"Seleccione un plan para actualizarlo o cambiar su estado", 30), BorderLayout.NORTH);
+		contentPane.add(crearEncabezado(titulo, subtitulo, 30), BorderLayout.NORTH);
 		contentPane.add(crearCentro(), BorderLayout.CENTER);
 		contentPane.add(crearBotones(), BorderLayout.SOUTH);
 		loadPlanes();
@@ -122,9 +139,15 @@ public class ListPlan extends JDialog {
 			public void mouseClicked(MouseEvent e) {
 				int index = table.getSelectedRow();
 				if (index > -1) {
-					updatebtn.setEnabled(true);
-					estadobtn.setEnabled(true);
 					plan = EmpresaAltice.getInstance().buscarPlanById(model.getValueAt(index, 0).toString());
+					boolean hay = plan != null;
+					if (detallebtn != null) {
+						detallebtn.setEnabled(hay);
+					}
+					if (!soloLectura) {
+						updatebtn.setEnabled(hay);
+						estadobtn.setEnabled(hay);
+					}
 				}
 			}
 		});
@@ -153,6 +176,24 @@ public class ListPlan extends JDialog {
 		});
 		barra.add(cancelButton);
 
+		detallebtn = new JButton("Ver detalle");
+		if (soloLectura) {
+			estilizarBotonPrincipal(detallebtn);
+		} else {
+			estilizarBotonContorno(detallebtn);
+		}
+		detallebtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				verDetalle();
+			}
+		});
+		detallebtn.setEnabled(false);
+		barra.add(detallebtn);
+
+		if (soloLectura) {
+			return barra;
+		}
+
 		estadobtn = new JButton("Activar / Desactivar");
 		estilizarBotonContorno(estadobtn);
 		estadobtn.addActionListener(new ActionListener() {
@@ -180,6 +221,37 @@ public class ListPlan extends JDialog {
 		return barra;
 	}
 
+	private void verDetalle() {
+		if (plan == null) {
+			return;
+		}
+		float precio = plan.calcularPrecio();
+		float itbis = precio * 0.18f;
+		float total = precio + itbis;
+
+		String texto = "Plan: " + plan.getNombrePlan() + " (" + plan.getIdPlan() + ")"
+				+ "\nModalidad: " + plan.getTipoPago();
+		if (plan.getDescripcion() != null && !plan.getDescripcion().trim().equals("")) {
+			texto = texto + "\nDescripcion: " + plan.getDescripcion();
+		}
+		texto = texto + "\n\nServicios incluidos:";
+		ArrayList<Servicio> servicios = plan.getServicios();
+		int i = 0;
+		while (i < servicios.size()) {
+			Servicio s = servicios.get(i);
+			if (s.isActivo()) {
+				texto = texto + "\n- " + s.getTipo() + " | " + s.getNombre()
+						+ ": " + s.getDetalle()
+						+ " (RD$ " + String.format("%,.2f", s.calcularCosto()) + ")";
+			}
+			i++;
+		}
+		texto = texto + "\n\nSubtotal: RD$ " + String.format("%,.2f", precio)
+				+ "\nITBIS (18%): RD$ " + String.format("%,.2f", itbis)
+				+ "\nTotal mensual: RD$ " + String.format("%,.2f", total);
+		JOptionPane.showMessageDialog(this, texto, "Detalle del plan", JOptionPane.INFORMATION_MESSAGE);
+	}
+
 	private void filtrar() {
 		loadPlanes();
 		limpiarSeleccion();
@@ -188,8 +260,15 @@ public class ListPlan extends JDialog {
 	private void limpiarSeleccion() {
 		table.clearSelection();
 		plan = null;
-		updatebtn.setEnabled(false);
-		estadobtn.setEnabled(false);
+		if (detallebtn != null) {
+			detallebtn.setEnabled(false);
+		}
+		if (updatebtn != null) {
+			updatebtn.setEnabled(false);
+		}
+		if (estadobtn != null) {
+			estadobtn.setEnabled(false);
+		}
 	}
 
 	private void cambiarEstado() {
@@ -259,7 +338,8 @@ public class ListPlan extends JDialog {
 		int i = 0;
 		while (i < lista.size()) {
 			Plan p = lista.get(i);
-			if (coincide(texto, p.getNombrePlan(), p.getIdPlan(), p.getTipoPago())) {
+			if ((!soloActivos || p.isActivo())
+					&& coincide(texto, p.getNombrePlan(), p.getIdPlan(), p.getTipoPago())) {
 				row[0] = p.getIdPlan();
 				row[1] = p.getNombrePlan();
 				row[2] = p.getTipoPago();

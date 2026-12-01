@@ -34,6 +34,7 @@ public class ComercialVisual extends JFrame {
 	private JLabel lblVentas;
 	private JLabel lblMeta;
 	private JLabel lblEstadoMeta;
+	private Thread hiloDashboard;
 	private Color negro = new Color(17, 17, 17);
 	private Color grisOscuro = new Color(51, 51, 51);
 	private Color grisMedio = new Color(110, 110, 110);
@@ -63,6 +64,15 @@ public class ComercialVisual extends JFrame {
 		contentPane.add(crearCentro(), BorderLayout.CENTER);
 		contentPane.add(crearBarraEstado(), BorderLayout.SOUTH);
 		actualizarResumen();
+
+		hiloDashboard = new Thread(new ActualizadorDashboard(new Runnable() {
+			@Override
+			public void run() {
+				actualizarResumen();
+			}
+		}, 2), "hilo-dashboard-comercial");
+		hiloDashboard.setDaemon(true);
+		hiloDashboard.start();
 	}
 
 	private JPanel crearEncabezado() {
@@ -136,6 +146,7 @@ public class ComercialVisual extends JFrame {
 		estilizarBotonContorno(btnCerrarSesion);
 		btnCerrarSesion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				detenerHiloDashboard();
 				EmpresaAltice.getInstance().guardarDatos();
 				Login login = new Login();
 				login.setVisible(true);
@@ -260,7 +271,7 @@ public class ComercialVisual extends JFrame {
 				BorderFactory.createEmptyBorder(7, 14, 7, 14)));
 	}
 
-	private void actualizarResumen() {
+	public void actualizarResumen() {
 		lblVentas.setText("RD$ " + String.format("%,.2f", comercial.getVentasDelMes()));
 		lblMeta.setText("RD$ " + String.format("%,.2f", comercial.getMetaMensual()));
 		if (comercial.cumplioMeta()) {
@@ -270,9 +281,17 @@ public class ComercialVisual extends JFrame {
 		}
 	}
 
+	private void detenerHiloDashboard() {
+		if (hiloDashboard != null) {
+			hiloDashboard.interrupt();
+		}
+	}
+
 	private void salir() {
 		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
+			detenerHiloDashboard();
+			Login.detenerVerificadorSuspensiones();
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
 		}

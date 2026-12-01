@@ -1,11 +1,10 @@
 package servidor;
 
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.ServerSocket;	
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,7 +27,7 @@ public class ServidorRespaldo {
 				System.out.println("Conexion aceptada de: " + nsfd.getInetAddress());
 
 				LocalDateTime ahora = LocalDateTime.now();
-				DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd_MM_yyyy");
+				DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd_MM_yyyy_HH_mm_ss");
 				String fechaConFormato = ahora.format(formato);
 
 				File carpeta = new File("respaldo");
@@ -37,12 +36,13 @@ public class ServidorRespaldo {
 				}
 
 				DataInputStream entrada = new DataInputStream(nsfd.getInputStream());
-				DataOutputStream escritor = new DataOutputStream(
-						new FileOutputStream(new File(carpeta, "altice_respaldo_" + fechaConFormato + ".dat")));
+				FileOutputStream escritor = new FileOutputStream(
+						new File(carpeta, "altice_respaldo_" + fechaConFormato + ".dat"));
 
-				int unByte;
-				while ((unByte = entrada.read()) != -1) {
-					escritor.write(unByte);
+				byte[] buffer = new byte[4096];
+				int bytesLeidos;
+				while ((bytesLeidos = entrada.read(buffer)) != -1) {
+					escritor.write(buffer, 0, bytesLeidos);
 				}
 
 				escritor.flush();
