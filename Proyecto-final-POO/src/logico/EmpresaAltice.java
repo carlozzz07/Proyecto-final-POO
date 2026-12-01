@@ -366,6 +366,33 @@ public class EmpresaAltice {
 		}
 		return false;
 	}
+	
+	public synchronized String cambiarCredenciales(Persona persona, String contrasenaActual,
+			String nuevoUsuario, String nuevaContrasena) {
+		if (persona == null) {
+			return "No se encontro la cuenta";
+		}
+		if (contrasenaActual == null || !contrasenaActual.equals(persona.getContrasena())) {
+			return "La contrasena actual no es correcta";
+		}
+		if (estaVacio(nuevoUsuario)) {
+			return "El usuario no puede estar vacio";
+		}
+		String usuario = nuevoUsuario.trim();
+		Persona existente = buscarPersonaByUsuario(usuario);
+		if (existente != null && existente != persona) {
+			return "Ese usuario ya esta en uso";
+		}
+		if (!estaVacio(nuevaContrasena) && nuevaContrasena.length() < 4) {
+			return "La nueva contrasena debe tener al menos 4 caracteres";
+		}
+		persona.setUsuario(usuario);
+		if (!estaVacio(nuevaContrasena)) {
+			persona.setContrasena(nuevaContrasena);
+		}
+		guardarDatos();
+		return null;
+	}
 
 	public synchronized Cliente buscarClienteByCedula(String cedula) {
 		Cliente cliAux = null;
