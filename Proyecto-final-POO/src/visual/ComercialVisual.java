@@ -3,6 +3,7 @@ package visual;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Image;
@@ -14,7 +15,9 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -23,8 +26,12 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
 
 import logico.Comercial;
+import logico.Contrato;
 import logico.EmpresaAltice;
 
 public class ComercialVisual extends JFrame {
@@ -34,6 +41,7 @@ public class ComercialVisual extends JFrame {
 	private JLabel lblVentas;
 	private JLabel lblMeta;
 	private JLabel lblEstadoMeta;
+	private JLabel lblEstado;
 	private Thread hiloDashboard;
 	private Color negro = new Color(17, 17, 17);
 	private Color grisOscuro = new Color(51, 51, 51);
@@ -52,7 +60,7 @@ public class ComercialVisual extends JFrame {
 				salir();
 			}
 		});
-		setBounds(100, 100, 1000, 640);
+		setBounds(100, 100, 1200, 640);
 		setLocationRelativeTo(null);
 
 		contentPane = new JPanel();
@@ -124,6 +132,27 @@ public class ComercialVisual extends JFrame {
 			}
 		});
 		panelIzquierdo.add(btnRegContrato);
+		
+		JButton btnPlanes = new JButton("Planes");
+		estilizarBotonMenu(btnPlanes);
+		btnPlanes.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				ListPlan list = new ListPlan();
+				list.setModal(true);
+				list.setVisible(true);
+				actualizarResumen();
+			}
+		});
+		panelIzquierdo.add(btnPlanes);
+
+		JButton btnMisVentas = new JButton("Mis ventas");
+		estilizarBotonMenu(btnMisVentas);
+		btnMisVentas.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				verReporteVentas();
+			}
+		});
+		panelIzquierdo.add(btnMisVentas);
 
 		JButton btnListContrato = new JButton("Contratos");
 		estilizarBotonMenu(btnListContrato);
@@ -213,9 +242,7 @@ public class ComercialVisual extends JFrame {
 		barra.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, grisBorde));
 		barra.setLayout(new FlowLayout(FlowLayout.LEFT, 16, 6));
 
-		String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-		JLabel lblEstado = new JLabel("Comercial: " + comercial.getNombre()
-				+ "   |   Fecha: " + fecha);
+		lblEstado = new JLabel();
 		lblEstado.setForeground(grisOscuro);
 		lblEstado.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		barra.add(lblEstado);
@@ -279,6 +306,12 @@ public class ComercialVisual extends JFrame {
 		} else {
 			lblEstadoMeta.setText("Pendiente");
 		}
+		
+		String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		String hora = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+		lblEstado.setText("Comercial: " + comercial.getNombre()
+				+ "   |   Fecha: " + fecha
+				+ "   |   Hora: " + hora);
 	}
 
 	private void detenerHiloDashboard() {
@@ -295,6 +328,71 @@ public class ComercialVisual extends JFrame {
 			EmpresaAltice.getInstance().guardarDatos();
 			System.exit(0);
 		}
+	}
+	
+	private void verReporteVentas() {
+		DefaultTableModel modelo = new DefaultTableModel() {
+			public boolean isCellEditable(int fila, int columna) {
+				return false;
+			}
+		};
+		modelo.setColumnIdentifiers(new String[] {"Contrato", "Cliente", "Plan", "Inicio",
+				"Monto mensual (RD$)", "Estado"});
+
+		DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+		ArrayList<Contrato> contratos = EmpresaAltice.getInstance().getContratos();
+		int vendidos = 0;
+		int activos = 0;
+		int i = 0;
+		while (i < contratos.size()) {
+			Contrato c = contratos.get(i);
+			if (c.getComercial() != null && c.getComercial().getId().equals(comercial.getId())) {
+				String estado = "Cancelado";
+				if (c.isActivo()) {
+					activos++;
+					if (c.isSuspendido()) {
+						estado = "Suspendido";
+					} else {
+						estado = "Activo";
+					}
+				}
+				modelo.addRow(new Object[] {c.getIdContrato(), c.getCliente().getNombre(),
+						c.getPlan().getNombrePlan(), c.getFechaInicio().format(formato),
+						String.format("%,.2f", c.getPlan().calcularPrecio()), estado});
+				vendidos++;
+			}
+			i++;
+		}
+
+		float ventas = comercial.getVentasDelMes();
+		float meta = comercial.getMetaMensual();
+		float comision = ventas * comercial.getPorcentajeComision() / 100;
+		String cumplimiento = "-";
+		if (meta > 0) {
+			cumplimiento = String.format("%.1f%%", ventas * 100 / meta);
+		}
+
+		JLabel resumen = new JLabel("<html>Contratos vendidos: " + vendidos + " (activos: " + activos + ")"
+				+ "<br>Ventas del mes: RD$ " + String.format("%,.2f", ventas)
+				+ "<br>Meta mensual: RD$ " + String.format("%,.2f", meta)
+				+ "  |  Cumplimiento: " + cumplimiento
+				+ "<br>Comision del mes (" + String.format("%.1f", comercial.getPorcentajeComision())
+				+ "%): RD$ " + String.format("%,.2f", comision) + "</html>");
+		resumen.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+		resumen.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+
+		JTable tabla = new JTable(modelo);
+		tabla.setRowHeight(26);
+		tabla.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+		tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+		JScrollPane scroll = new JScrollPane(tabla);
+		scroll.setPreferredSize(new Dimension(720, 220));
+
+		JPanel panel = new JPanel(new BorderLayout());
+		panel.add(resumen, BorderLayout.NORTH);
+		panel.add(scroll, BorderLayout.CENTER);
+
+		JOptionPane.showMessageDialog(this, panel, "Mis ventas", JOptionPane.PLAIN_MESSAGE);
 	}
 
 	private JLabel crearLogo(int maxAncho, int maxAlto, int tamanoTexto) {
