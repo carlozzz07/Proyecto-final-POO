@@ -50,6 +50,7 @@ public class RegPlan extends JDialog {
 	private JTextField txtNombre;
 	private JTextField txtDescripcion;
 	private JTextField txtDescuento;
+	private JTextField txtVigencia;
 	private JComboBox<String> cbxTipoPago;
 	private JLabel lblTipoPago;
 	private JTable tablaDisponibles;
@@ -100,20 +101,31 @@ public class RegPlan extends JDialog {
 		txtId.setBounds(40, 44, 120, 36);
 		panel.add(txtId);
 
-		panel.add(crearEtiqueta("NOMBRE DEL PLAN", 180, 24, 380));
+		panel.add(crearEtiqueta("NOMBRE DEL PLAN", 180, 24, 280));
 		txtNombre = new JTextField();
 		estilizarCampo(txtNombre);
-		txtNombre.setBounds(180, 44, 380, 36);
+		txtNombre.setBounds(180, 44, 280, 36);
 		panel.add(txtNombre);
 
-		lblTipoPago = crearEtiqueta("TIPO DE PAGO", 580, 24, 240);
+		lblTipoPago = crearEtiqueta("TIPO DE PAGO", 480, 24, 160);
 		panel.add(lblTipoPago);
 		cbxTipoPago = new JComboBox<String>();
 		cbxTipoPago.addItem("Postpago");
 		cbxTipoPago.addItem("Prepago");
 		estilizarCombo(cbxTipoPago);
-		cbxTipoPago.setBounds(580, 44, 240, 36);
+		cbxTipoPago.setBounds(480, 44, 160, 36);
+		cbxTipoPago.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				actualizarVigencia();
+			}
+		});
 		panel.add(cbxTipoPago);
+
+		panel.add(crearEtiqueta("VIGENCIA (DIAS)", 660, 24, 160));
+		txtVigencia = new JTextField();
+		estilizarCampo(txtVigencia);
+		txtVigencia.setBounds(660, 44, 160, 36);
+		panel.add(txtVigencia);
 
 		panel.add(crearEtiqueta("DESCRIPCION (OPCIONAL)", 40, 96, 600));
 		txtDescripcion = new JTextField();
@@ -332,6 +344,17 @@ public class RegPlan extends JDialog {
 		return false;
 	}
 
+	private void actualizarVigencia() {
+		boolean prepago = "Prepago".equals(cbxTipoPago.getSelectedItem());
+		txtVigencia.setEnabled(prepago);
+		if (prepago && estaVacio(txtVigencia.getText())) {
+			txtVigencia.setText("30");
+		}
+		if (!prepago) {
+			txtVigencia.setText("");
+		}
+	}
+
 	private void guardar() {
 		String nombre = txtNombre.getText().trim();
 		String descripcion = txtDescripcion.getText().trim();
@@ -361,6 +384,20 @@ public class RegPlan extends JDialog {
 			return;
 		}
 
+		int diasVigencia = 0;
+		if (prepago) {
+			try {
+				diasVigencia = Integer.parseInt(txtVigencia.getText().trim());
+			} catch (NumberFormatException ex) {
+				JOptionPane.showMessageDialog(null, "La vigencia debe ser un numero entero de dias", "Error", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+			if (diasVigencia < 1 || diasVigencia > 3650) {
+				JOptionPane.showMessageDialog(null, "La vigencia debe estar entre 1 y 3650 dias", "Error", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+		}
+
 		EmpresaAltice empresa = EmpresaAltice.getInstance();
 		ArrayList<Plan> planes = empresa.getPlanes();
 		int i = 0;
@@ -377,6 +414,9 @@ public class RegPlan extends JDialog {
 			String id = txtId.getText();
 			Plan nuevo = new Plan(id, nombre, descripcion, prepago);
 			nuevo.setDescuento(descuento);
+			if (prepago) {
+				nuevo.setDiasVigencia(diasVigencia);
+			}
 			i = 0;
 			while (i < enPlan.size()) {
 				nuevo.agregarServicio(enPlan.get(i));
@@ -398,6 +438,9 @@ public class RegPlan extends JDialog {
 			if (cbxTipoPago.isEnabled()) {
 				plan.setEsPrepago(prepago);
 			}
+			if (prepago) {
+				plan.setDiasVigencia(diasVigencia);
+			}
 			plan.setServicios(new ArrayList<Servicio>(enPlan));
 			empresa.guardarDatos();
 			ListPlan.loadPlanes();
@@ -413,9 +456,15 @@ public class RegPlan extends JDialog {
 			txtDescripcion.setText(plan.getDescripcion());
 			txtDescuento.setText(String.valueOf(plan.getDescuento()));
 			cbxTipoPago.setSelectedItem(plan.getTipoPago());
+			int dias = plan.getDiasVigencia();
+			if (dias < 1) {
+				dias = 30;
+			}
+			txtVigencia.setText(String.valueOf(dias));
+			actualizarVigencia();
 			if (tieneContratos(plan)) {
 				cbxTipoPago.setEnabled(false);
-				lblTipoPago.setText("TIPO DE PAGO (BLOQUEADO: TIENE CONTRATOS)");
+				lblTipoPago.setText("TIPO DE PAGO (BLOQUEADO)");
 			}
 		} else {
 			clean();
@@ -428,12 +477,14 @@ public class RegPlan extends JDialog {
 		txtDescripcion.setText("");
 		txtDescuento.setText("0");
 		cbxTipoPago.setSelectedIndex(0);
+		txtVigencia.setText("");
+		actualizarVigencia();
 		enPlan.clear();
 		if (modeloPlan != null) {
 			refrescarTablas();
 		}
 	}
-	
+
 	private JPanel crearEncabezado(String titulo, String subtitulo, int margen) {
 		JPanel encabezado = new JPanel();
 		encabezado.setBackground(negro);

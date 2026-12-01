@@ -123,7 +123,7 @@ public class ListPlan extends JDialog {
 		});
 		panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
 
-		String headers[] = {"Id", "Plan", "Pago", "Servicios", "Precio (RD$)", "Contratos activos", "Estado"};
+		String headers[] = {"Id", "Plan", "Pago", "Servicios", "Precio (RD$)", "Contratos activos", "Estado", "Descripcion", "Vigencia"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -151,17 +151,26 @@ public class ListPlan extends JDialog {
 				}
 			}
 		});
-		estilizarTabla(table, 4, 5);
+		if (soloLectura) {
+			estilizarTabla(table, 3);
+		} else {
+			estilizarTabla(table, 4, 5);
+		}
 		table.getColumnModel().getColumn(0).setPreferredWidth(50);
 		table.getColumnModel().getColumn(1).setPreferredWidth(160);
 		table.getColumnModel().getColumn(2).setPreferredWidth(80);
-		table.getColumnModel().getColumn(3).setPreferredWidth(320);
+		table.getColumnModel().getColumn(3).setPreferredWidth(300);
 		table.getColumnModel().getColumn(4).setPreferredWidth(100);
 		table.getColumnModel().getColumn(5).setPreferredWidth(110);
 		table.getColumnModel().getColumn(6).setPreferredWidth(70);
+		table.getColumnModel().getColumn(7).setPreferredWidth(220);
+		table.getColumnModel().getColumn(8).setPreferredWidth(80);
 		if (soloLectura) {
 			table.removeColumn(table.getColumnModel().getColumn(6));
 			table.removeColumn(table.getColumnModel().getColumn(5));
+			table.removeColumn(table.getColumnModel().getColumn(0));
+		} else {
+			table.removeColumn(table.getColumnModel().getColumn(7));
 		}
 
 		centro.add(crearScroll(table), BorderLayout.CENTER);
@@ -236,6 +245,13 @@ public class ListPlan extends JDialog {
 
 		String texto = "Plan: " + plan.getNombrePlan() + " (" + plan.getIdPlan() + ")"
 				+ "\nModalidad: " + plan.getTipoPago();
+		if (plan.isEsPrepago()) {
+			int dias = plan.getDiasVigencia();
+			if (dias < 1) {
+				dias = 30;
+			}
+			texto = texto + "\nVigencia: " + dias + " dia(s)";
+		}
 		if (plan.getDescripcion() != null && !plan.getDescripcion().trim().equals("")) {
 			texto = texto + "\nDescripcion: " + plan.getDescripcion();
 		}
@@ -363,6 +379,19 @@ public class ListPlan extends JDialog {
 					row[6] = "Activo";
 				} else {
 					row[6] = "Inactivo";
+				}
+				if (p.getDescripcion() == null) {
+					row[7] = "";
+				} else {
+					row[7] = p.getDescripcion();
+				}
+				row[8] = "-";
+				if (p.isEsPrepago()) {
+					int dias = p.getDiasVigencia();
+					if (dias < 1) {
+						dias = 30;
+					}
+					row[8] = dias + " dias";
 				}
 				model.addRow(row);
 			}

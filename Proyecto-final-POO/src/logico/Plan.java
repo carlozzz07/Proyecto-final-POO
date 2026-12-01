@@ -14,6 +14,7 @@ public class Plan implements Serializable {
 	private ArrayList<Servicio> servicios;
 	private boolean activo;
 	private float descuento;
+	private int diasVigencia;
 
 	public Plan(String idPlan, String nombrePlan, String descripcion, boolean esPrepago) {
 		super();
@@ -141,5 +142,17 @@ public class Plan implements Serializable {
 		} else {
 			return "Postpago";
 		}
+	}
+	
+	public int getDiasVigencia() {
+		return diasVigencia;
+	}
+
+	public boolean setDiasVigencia(int diasVigencia) {
+		if (diasVigencia < 1 || diasVigencia > 3650) {
+			return false;
+		}
+		this.diasVigencia = diasVigencia;
+		return true;
 	}
 }
