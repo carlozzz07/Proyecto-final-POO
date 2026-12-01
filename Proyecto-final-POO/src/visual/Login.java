@@ -6,6 +6,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.Font;
+import java.awt.GridBagLayout;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -83,9 +84,8 @@ public class Login extends JFrame {
 				salir();
 			}
 		});
-		setBounds(100, 100, 760, 480);
-		setLocationRelativeTo(null);
-		setResizable(false);
+		setMinimumSize(new Dimension(760, 480));
+		setExtendedState(JFrame.MAXIMIZED_BOTH);
 		contentPane = new JPanel();
 		contentPane.setLayout(new BorderLayout(0, 0));
 		setContentPane(contentPane);
@@ -119,13 +119,18 @@ public class Login extends JFrame {
 		lblServicios.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 		lblServicios.setBounds(44, 266, 260, 20);
 		panel.add(lblServicios);
-		return panel;
+		JPanel fondo = new JPanel(new GridBagLayout());
+		fondo.setBackground(negro);
+		fondo.setPreferredSize(new Dimension(480, 450));
+		fondo.add(panel);
+		return fondo;
 	}
 
 	private JPanel crearPanelFormulario() {
 		JPanel panel = new JPanel();
 		panel.setBackground(blanco);
 		panel.setLayout(null);
+		panel.setPreferredSize(new Dimension(440, 450));
 
 		JLabel lblTitulo = new JLabel("Iniciar sesion");
 		lblTitulo.setForeground(negro);
@@ -179,7 +184,10 @@ public class Login extends JFrame {
 			}
 		});
 		panel.add(btnSalir);
-		return panel;
+		JPanel contenedor = new JPanel(new GridBagLayout());
+		contenedor.setBackground(blanco);
+		contenedor.add(panel);
+		return contenedor;
 	}
 
 	private void salir() {
