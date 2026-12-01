@@ -15,6 +15,7 @@ import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -38,6 +39,8 @@ public class RegCliente extends JDialog {
 	private JPanel contentPane;
 	private JTextField txtId;
 	private JTextField txtCedula;
+	private JComboBox<String> cbxTipoDoc;
+	private JLabel lblDocumento;
 	private JTextField txtNombre;
 	private JTextField txtTelefono;
 	private JTextField txtDireccion;
@@ -76,17 +79,35 @@ public class RegCliente extends JDialog {
 		panel.setBackground(blanco);
 		panel.setLayout(null);
 
-		panel.add(crearEtiqueta("ID", 40, 24, 240));
+		panel.add(crearEtiqueta("ID", 40, 24, 120));
 		txtId = new JTextField();
 		estilizarCampo(txtId);
 		bloquearCampo(txtId);
-		txtId.setBounds(40, 44, 240, 36);
+		txtId.setBounds(40, 44, 120, 36);
 		panel.add(txtId);
 
-		panel.add(crearEtiqueta("CEDULA (11 DIGITOS)", 320, 24, 240));
+		panel.add(crearEtiqueta("TIPO DE DOCUMENTO", 180, 24, 150));
+		cbxTipoDoc = new JComboBox<String>();
+		cbxTipoDoc.addItem("Cedula");
+		cbxTipoDoc.addItem("Pasaporte");
+		cbxTipoDoc.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+		cbxTipoDoc.setForeground(negro);
+		cbxTipoDoc.setBackground(grisClaro);
+		cbxTipoDoc.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, negro));
+		cbxTipoDoc.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		cbxTipoDoc.setBounds(180, 44, 150, 36);
+		cbxTipoDoc.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				actualizarEtiquetaDocumento();
+			}
+		});
+		panel.add(cbxTipoDoc);
+
+		lblDocumento = crearEtiqueta("CEDULA (11 DIGITOS)", 350, 24, 210);
+		panel.add(lblDocumento);
 		txtCedula = new JTextField();
 		estilizarCampo(txtCedula);
-		txtCedula.setBounds(320, 44, 240, 36);
+		txtCedula.setBounds(350, 44, 210, 36);
 		panel.add(txtCedula);
 
 		panel.add(crearEtiqueta("NOMBRE COMPLETO", 40, 96, 520));
@@ -174,9 +195,29 @@ public class RegCliente extends JDialog {
 		}
 		return true;
 	}
+	
+	private boolean soloLetrasODigitos(String texto) {
+		int i = 0;
+		while (i < texto.length()) {
+			if (!Character.isLetterOrDigit(texto.charAt(i))) {
+				return false;
+			}
+			i++;
+		}
+		return true;
+	}
+
+	private void actualizarEtiquetaDocumento() {
+		if ("Pasaporte".equals(cbxTipoDoc.getSelectedItem())) {
+			lblDocumento.setText("PASAPORTE (5-20 CARACTERES)");
+		} else {
+			lblDocumento.setText("CEDULA (11 DIGITOS)");
+		}
+	}
 
 	private void guardar() {
-		String cedula = txtCedula.getText();
+		String tipoDoc = (String) cbxTipoDoc.getSelectedItem();
+		String documento = txtCedula.getText().trim();
 		String nombre = txtNombre.getText();
 		String telefono = txtTelefono.getText();
 		String direccion = txtDireccion.getText();
@@ -187,9 +228,18 @@ public class RegCliente extends JDialog {
 			JOptionPane.showMessageDialog(null, "Debe llenar el nombre y la direccion", "Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
-		if (cedula.length() != 11 || !soloDigitos(cedula)) {
-			JOptionPane.showMessageDialog(null, "La cedula debe tener 11 digitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
-			return;
+		if ("Pasaporte".equals(tipoDoc)) {
+			documento = documento.toUpperCase();
+			if (documento.length() < 5 || documento.length() > 20 || !soloLetrasODigitos(documento)) {
+				JOptionPane.showMessageDialog(null, "El pasaporte debe tener entre 5 y 20 letras o numeros, sin espacios ni guiones",
+						"Error", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+		} else {
+			if (documento.length() != 11 || !soloDigitos(documento)) {
+				JOptionPane.showMessageDialog(null, "La cedula debe tener 11 digitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
 		}
 		if (telefono.length() != 10 || !soloDigitos(telefono)) {
 			JOptionPane.showMessageDialog(null, "El telefono debe tener 10 digitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
@@ -215,11 +265,12 @@ public class RegCliente extends JDialog {
 		}
 
 		if (cliente == null) {
-			if (empresa.buscarClienteByCedula(cedula) != null) {
-				JOptionPane.showMessageDialog(null, "Ya existe un cliente con esa cedula", "Error", JOptionPane.ERROR_MESSAGE);
+			if (empresa.buscarClienteByCedula(documento) != null) {
+				JOptionPane.showMessageDialog(null, "Ya existe un cliente con ese documento", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
-			Cliente nuevo = new Cliente(txtId.getText(), cedula, nombre, telefono, direccion, usuario, contrasena);
+			Cliente nuevo = new Cliente(txtId.getText(), documento, nombre, telefono, direccion, usuario, contrasena);
+			nuevo.setTipoDocumento(tipoDoc);
 			empresa.registrarPersona(nuevo);
 			empresa.guardarDatos();
 			ListCliente.loadClientes();
@@ -241,6 +292,8 @@ public class RegCliente extends JDialog {
 	private void loadCliente() {
 		if (cliente != null) {
 			txtId.setText(cliente.getId());
+			cbxTipoDoc.setSelectedItem(cliente.getTipoDocumento());
+			cbxTipoDoc.setEnabled(false);
 			txtCedula.setText(cliente.getCedula());
 			bloquearCampo(txtCedula);
 			txtNombre.setText(cliente.getNombre());
@@ -255,6 +308,7 @@ public class RegCliente extends JDialog {
 
 	private void clean() {
 		txtId.setText("C-" + EmpresaAltice.generadorIdCliente);
+		cbxTipoDoc.setSelectedIndex(0);
 		txtCedula.setText("");
 		txtNombre.setText("");
 		txtTelefono.setText("");

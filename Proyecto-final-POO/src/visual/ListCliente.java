@@ -82,7 +82,7 @@ public class ListCliente extends JDialog {
 		panelBusqueda.setLayout(new BorderLayout(14, 0));
 		centro.add(panelBusqueda, BorderLayout.NORTH);
 
-		JLabel lblBuscar = new JLabel("BUSCAR (NOMBRE O CEDULA)");
+		JLabel lblBuscar = new JLabel("BUSCAR (NOMBRE O DOCUMENTO)");
 		lblBuscar.setForeground(grisOscuro);
 		lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		panelBusqueda.add(lblBuscar, BorderLayout.WEST);
@@ -104,7 +104,7 @@ public class ListCliente extends JDialog {
 		});
 		panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
 
-		String headers[] = {"Id", "Cedula", "Nombre", "Telefono", "Direccion", "Deuda (RD$)", "Estado"};
+		String headers[] = {"Id", "Tipo", "Documento", "Nombre", "Telefono", "Direccion", "Deuda (RD$)", "Estado"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -122,18 +122,19 @@ public class ListCliente extends JDialog {
 				if (index > -1) {
 					updatebtn.setEnabled(true);
 					estadobtn.setEnabled(true);
-					cliente = EmpresaAltice.getInstance().buscarClienteByCedula(model.getValueAt(index, 1).toString());
+					cliente = EmpresaAltice.getInstance().buscarClienteByCedula(model.getValueAt(index, 2).toString());
 				}
 			}
 		});
-		estilizarTabla(table, 5);
-		table.getColumnModel().getColumn(0).setPreferredWidth(60);
-		table.getColumnModel().getColumn(1).setPreferredWidth(110);
-		table.getColumnModel().getColumn(2).setPreferredWidth(200);
-		table.getColumnModel().getColumn(3).setPreferredWidth(100);
-		table.getColumnModel().getColumn(4).setPreferredWidth(200);
-		table.getColumnModel().getColumn(5).setPreferredWidth(90);
-		table.getColumnModel().getColumn(6).setPreferredWidth(80);
+		estilizarTabla(table, 6);
+		table.getColumnModel().getColumn(0).setPreferredWidth(50);
+		table.getColumnModel().getColumn(1).setPreferredWidth(80);
+		table.getColumnModel().getColumn(2).setPreferredWidth(120);
+		table.getColumnModel().getColumn(3).setPreferredWidth(170);
+		table.getColumnModel().getColumn(4).setPreferredWidth(100);
+		table.getColumnModel().getColumn(5).setPreferredWidth(170);
+		table.getColumnModel().getColumn(6).setPreferredWidth(90);
+		table.getColumnModel().getColumn(7).setPreferredWidth(70);
 
 		centro.add(crearScroll(table), BorderLayout.CENTER);
 		return centro;
@@ -241,17 +242,18 @@ public class ListCliente extends JDialog {
 		int i = 0;
 		while (i < lista.size()) {
 			Cliente c = lista.get(i);
-			if (coincide(texto, c.getNombre(), c.getCedula(), c.getId(), c.getTelefono())) {
+			if (coincide(texto, c.getNombre(), c.getCedula(), c.getId(), c.getTelefono(), c.getTipoDocumento())) {
 				row[0] = c.getId();
-				row[1] = c.getCedula();
-				row[2] = c.getNombre();
-				row[3] = c.getTelefono();
-				row[4] = c.getDireccion();
-				row[5] = String.format("%,.2f", c.calcularDeudaTotal());
+				row[1] = c.getTipoDocumento();
+				row[2] = c.getCedula();
+				row[3] = c.getNombre();
+				row[4] = c.getTelefono();
+				row[5] = c.getDireccion();
+				row[6] = String.format("%,.2f", c.calcularDeudaTotal());
 				if (c.isEstado()) {
-					row[6] = "Activo";
+					row[7] = "Activo";
 				} else {
-					row[6] = "Inactivo";
+					row[7] = "Inactivo";
 				}
 				model.addRow(row);
 			}

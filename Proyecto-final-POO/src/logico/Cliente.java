@@ -7,6 +7,7 @@ public class Cliente extends Persona {
 	private static final long serialVersionUID = 1L;
 
 	private ArrayList<Contrato> contratos;
+	private String tipoDocumento;
 
 	public Cliente(String id, String cedula, String nombre, String telefono, String direccion,
 			String usuario, String contrasena) {
@@ -73,5 +74,20 @@ public class Cliente extends Persona {
 			i++;
 		}
 		return totalDeuda;
+	}
+	
+	public String getTipoDocumento() {
+		if (tipoDocumento == null) {
+			return "Cedula";
+		}
+		return tipoDocumento;
+	}
+
+	public void setTipoDocumento(String tipoDocumento) {
+		if ("Pasaporte".equals(tipoDocumento)) {
+			this.tipoDocumento = "Pasaporte";
+		} else {
+			this.tipoDocumento = "Cedula";
+		}
 	}
 }
