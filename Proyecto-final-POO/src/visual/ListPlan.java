@@ -159,6 +159,10 @@ public class ListPlan extends JDialog {
 		table.getColumnModel().getColumn(4).setPreferredWidth(100);
 		table.getColumnModel().getColumn(5).setPreferredWidth(110);
 		table.getColumnModel().getColumn(6).setPreferredWidth(70);
+		if (soloLectura) {
+			table.removeColumn(table.getColumnModel().getColumn(6));
+			table.removeColumn(table.getColumnModel().getColumn(5));
+		}
 
 		centro.add(crearScroll(table), BorderLayout.CENTER);
 		return centro;
@@ -225,6 +229,7 @@ public class ListPlan extends JDialog {
 		if (plan == null) {
 			return;
 		}
+		float bruto = plan.calcularPrecioSinDescuento();
 		float precio = plan.calcularPrecio();
 		float itbis = precio * 0.18f;
 		float total = precio + itbis;
@@ -246,8 +251,13 @@ public class ListPlan extends JDialog {
 			}
 			i++;
 		}
-		texto = texto + "\n\nSubtotal: RD$ " + String.format("%,.2f", precio)
-				+ "\nITBIS (18%): RD$ " + String.format("%,.2f", itbis)
+		texto = texto + "\n\nSubtotal servicios: RD$ " + String.format("%,.2f", bruto);
+		if (plan.getDescuento() > 0) {
+			texto = texto + "\nDescuento del plan (" + String.format("%.1f", plan.getDescuento())
+					+ "%): -RD$ " + String.format("%,.2f", bruto - precio)
+					+ "\nSubtotal con descuento: RD$ " + String.format("%,.2f", precio);
+		}
+		texto = texto + "\nITBIS (18%): RD$ " + String.format("%,.2f", itbis)
 				+ "\nTotal mensual: RD$ " + String.format("%,.2f", total);
 		JOptionPane.showMessageDialog(this, texto, "Detalle del plan", JOptionPane.INFORMATION_MESSAGE);
 	}
@@ -342,6 +352,9 @@ public class ListPlan extends JDialog {
 					&& coincide(texto, p.getNombrePlan(), p.getIdPlan(), p.getTipoPago())) {
 				row[0] = p.getIdPlan();
 				row[1] = p.getNombrePlan();
+				if (p.getDescuento() > 0) {
+					row[1] = p.getNombrePlan() + " (-" + String.format("%.1f", p.getDescuento()) + "%)";
+				}
 				row[2] = p.getTipoPago();
 				row[3] = nombresServicios(p);
 				row[4] = String.format("%,.2f", p.calcularPrecio());

@@ -49,6 +49,7 @@ public class RegPlan extends JDialog {
 	private JTextField txtId;
 	private JTextField txtNombre;
 	private JTextField txtDescripcion;
+	private JTextField txtDescuento;
 	private JComboBox<String> cbxTipoPago;
 	private JLabel lblTipoPago;
 	private JTable tablaDisponibles;
@@ -114,11 +115,17 @@ public class RegPlan extends JDialog {
 		cbxTipoPago.setBounds(580, 44, 240, 36);
 		panel.add(cbxTipoPago);
 
-		panel.add(crearEtiqueta("DESCRIPCION (OPCIONAL)", 40, 96, 780));
+		panel.add(crearEtiqueta("DESCRIPCION (OPCIONAL)", 40, 96, 600));
 		txtDescripcion = new JTextField();
 		estilizarCampo(txtDescripcion);
-		txtDescripcion.setBounds(40, 116, 780, 36);
+		txtDescripcion.setBounds(40, 116, 600, 36);
 		panel.add(txtDescripcion);
+
+		panel.add(crearEtiqueta("DESCUENTO DEL PLAN (%)", 660, 96, 160));
+		txtDescuento = new JTextField();
+		estilizarCampo(txtDescuento);
+		txtDescuento.setBounds(660, 116, 160, 36);
+		panel.add(txtDescuento);
 
 		agregarSeccion(panel, "SERVICIOS DEL PLAN (SOLO SERVICIOS ACTIVOS)", 40, 174, 780);
 
@@ -278,7 +285,7 @@ public class RegPlan extends JDialog {
 			}
 			i++;
 		}
-		lblPrecio.setText("Precio mensual del plan (sin ITBIS, solo servicios activos): RD$ " + String.format("%,.2f", total));
+		lblPrecio.setText("Suma de los servicios activos (sin descuento ni ITBIS): RD$ " + String.format("%,.2f", total));
 	}
 
 	private void agregarServicio() {
@@ -339,6 +346,21 @@ public class RegPlan extends JDialog {
 			return;
 		}
 
+		float descuento = 0;
+		String textoDescuento = txtDescuento.getText().trim().replace(',', '.');
+		if (!estaVacio(textoDescuento)) {
+			try {
+				descuento = Float.parseFloat(textoDescuento);
+			} catch (NumberFormatException ex) {
+				JOptionPane.showMessageDialog(null, "El descuento debe ser un numero", "Error", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+		}
+		if (Float.isNaN(descuento) || descuento < 0 || descuento > 100) {
+			JOptionPane.showMessageDialog(null, "El descuento debe estar entre 0 y 100", "Error", JOptionPane.ERROR_MESSAGE);
+			return;
+		}
+
 		EmpresaAltice empresa = EmpresaAltice.getInstance();
 		ArrayList<Plan> planes = empresa.getPlanes();
 		int i = 0;
@@ -354,6 +376,7 @@ public class RegPlan extends JDialog {
 		if (plan == null) {
 			String id = txtId.getText();
 			Plan nuevo = new Plan(id, nombre, descripcion, prepago);
+			nuevo.setDescuento(descuento);
 			i = 0;
 			while (i < enPlan.size()) {
 				nuevo.agregarServicio(enPlan.get(i));
@@ -371,6 +394,7 @@ public class RegPlan extends JDialog {
 		} else {
 			plan.setNombrePlan(nombre);
 			plan.setDescripcion(descripcion);
+			plan.setDescuento(descuento);
 			if (cbxTipoPago.isEnabled()) {
 				plan.setEsPrepago(prepago);
 			}
@@ -387,6 +411,7 @@ public class RegPlan extends JDialog {
 			txtId.setText(plan.getIdPlan());
 			txtNombre.setText(plan.getNombrePlan());
 			txtDescripcion.setText(plan.getDescripcion());
+			txtDescuento.setText(String.valueOf(plan.getDescuento()));
 			cbxTipoPago.setSelectedItem(plan.getTipoPago());
 			if (tieneContratos(plan)) {
 				cbxTipoPago.setEnabled(false);
@@ -401,13 +426,14 @@ public class RegPlan extends JDialog {
 		txtId.setText("P-" + EmpresaAltice.generadorIdPlan);
 		txtNombre.setText("");
 		txtDescripcion.setText("");
+		txtDescuento.setText("0");
 		cbxTipoPago.setSelectedIndex(0);
 		enPlan.clear();
 		if (modeloPlan != null) {
 			refrescarTablas();
 		}
 	}
-
+	
 	private JPanel crearEncabezado(String titulo, String subtitulo, int margen) {
 		JPanel encabezado = new JPanel();
 		encabezado.setBackground(negro);

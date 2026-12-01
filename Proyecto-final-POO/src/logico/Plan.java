@@ -13,6 +13,7 @@ public class Plan implements Serializable {
 	private boolean esPrepago;
 	private ArrayList<Servicio> servicios;
 	private boolean activo;
+	private float descuento;
 
 	public Plan(String idPlan, String nombrePlan, String descripcion, boolean esPrepago) {
 		super();
@@ -105,7 +106,19 @@ public class Plan implements Serializable {
 		return true;
 	}
 
-	public float calcularPrecio() {
+	public float getDescuento() {
+		return descuento;
+	}
+
+	public boolean setDescuento(float descuento) {
+		if (Float.isNaN(descuento) || descuento < 0 || descuento > 100) {
+			return false;
+		}
+		this.descuento = descuento;
+		return true;
+	}
+
+	public float calcularPrecioSinDescuento() {
 		float total = 0;
 		int i = 0;
 		while (i < servicios.size()) {
@@ -115,6 +128,11 @@ public class Plan implements Serializable {
 			i++;
 		}
 		return total;
+	}
+
+	public float calcularPrecio() {
+		float total = calcularPrecioSinDescuento();
+		return total - total * descuento / 100;
 	}
 
 	public String getTipoPago() {
