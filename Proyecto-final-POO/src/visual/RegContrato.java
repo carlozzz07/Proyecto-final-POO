@@ -284,7 +284,7 @@ public class RegContrato extends JDialog {
 		Contrato nuevo = new Contrato(id, cliente, plan, comercial, fecha);
 		empresa.registrarContrato(nuevo);
 		if (empresa.buscarContratoById(id) == null) {
-			mostrarError("No se pudo registrar el contrato.\nVerifique que el cliente, el plan y el comercial esten activos.");
+			mostrarError("No se pudo registrar el contrato.\nVerifique que el cliente, el plan y el comercial est" + (char) 233 + "n activos.");
 			return;
 		}
 		empresa.guardarDatos();
@@ -294,7 +294,7 @@ public class RegContrato extends JDialog {
 		if (plan.isEsPrepago()) {
 			mensaje = mensaje + "\n(Plan prepago: se registra con su primera factura)";
 		}
-		JOptionPane.showMessageDialog(null, mensaje, "Informacion", JOptionPane.INFORMATION_MESSAGE);
+		JOptionPane.showMessageDialog(null, mensaje, "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 		clean();
 	}
 

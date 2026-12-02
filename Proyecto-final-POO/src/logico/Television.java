@@ -50,7 +50,7 @@ public class Television extends Servicio {
 
 	@Override
 	public String getTipo() {
-		return "Television";
+		return "Televisi" + (char) 243 + "n";
 	}
 
 	@Override

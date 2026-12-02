@@ -137,7 +137,7 @@ public class AdministrativoVisual extends JFrame {
 		marca.add(lblRol);
 		menuLateral.add(marca);
 
-		JLabel lblModulos = new JLabel("MODULOS");
+		JLabel lblModulos = new JLabel("M" + (char) 211 + "DULOS");
 		lblModulos.setForeground(grisMedio);
 		lblModulos.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		lblModulos.setBorder(BorderFactory.createEmptyBorder(6, 22, 8, 0));
@@ -459,7 +459,7 @@ public class AdministrativoVisual extends JFrame {
 		panel.setAlignmentX(Component.LEFT_ALIGNMENT);
 		panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
 
-		JButton btnCerrarSesion = new JButton("Cerrar sesion");
+		JButton btnCerrarSesion = new JButton("Cerrar sesi" + (char) 243 + "n");
 		estilizarBotonContorno(btnCerrarSesion);
 		btnCerrarSesion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -530,7 +530,7 @@ public class AdministrativoVisual extends JFrame {
 		lblBienvenida.setFont(new Font("Segoe UI", Font.BOLD, 30));
 		panelTitulo.add(lblBienvenida);
 
-		JLabel lblSubtitulo = new JLabel("Panel de administracion");
+		JLabel lblSubtitulo = new JLabel("Panel de administraci" + (char) 243 + "n");
 		lblSubtitulo.setForeground(grisMedio);
 		lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 16));
 		panelTitulo.add(lblSubtitulo);
@@ -683,7 +683,7 @@ public class AdministrativoVisual extends JFrame {
 		lblEstado.setText("Administrativo: " + administrativo.getNombre()
 		+ "   |   Departamento: " + administrativo.getDepartamento()
 		+ "   |   Fecha: " + fecha
-		+ "   |   Ultima actualizacion: " + hora);
+		+ "   |   " + (char) 218 + "ltima actualizaci" + (char) 243 + "n: " + hora);
 
 		actualizarGraficas();
 	}
@@ -740,7 +740,7 @@ public class AdministrativoVisual extends JFrame {
 	}
 
 	private void salir() {
-		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
+		int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			detenerHiloDashboard();
 			Login.detenerVerificadorSuspensiones();
@@ -781,8 +781,8 @@ public class AdministrativoVisual extends JFrame {
 					"Respaldo", JOptionPane.INFORMATION_MESSAGE);
 		} catch (IOException e) {
 			JOptionPane.showMessageDialog(this,
-					"No se pudo conectar con el servidor de respaldo.\nVerifique que ServidorRespaldo este ejecutandose.",
-					"Error de conexion", JOptionPane.ERROR_MESSAGE);
+					"No se pudo conectar con el servidor de respaldo.\nVerifique que ServidorRespaldo est" + (char) 233 + " ejecut" + (char) 225 + "ndose.",
+					"Error de conexi" + (char) 243 + "n", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 

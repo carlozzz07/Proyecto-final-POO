@@ -88,7 +88,7 @@ public class ListEmpleado extends JDialog {
 		panelBusqueda.setLayout(new BorderLayout(14, 0));
 		centro.add(panelBusqueda, BorderLayout.NORTH);
 
-		JLabel lblBuscar = new JLabel("BUSCAR (NOMBRE O CEDULA)");
+		JLabel lblBuscar = new JLabel("BUSCAR (NOMBRE O C" + (char) 201 + "DULA)");
 		lblBuscar.setForeground(grisOscuro);
 		lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		panelBusqueda.add(lblBuscar, BorderLayout.WEST);
@@ -110,7 +110,7 @@ public class ListEmpleado extends JDialog {
 		});
 		panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
 
-		String headers[] = {"Id", "Cedula", "Nombre", "Tipo", "Telefono", "Sueldo (RD$)", "Estado"};
+		String headers[] = {"Id", "C" + (char) 233 + "dula", "Nombre", "Tipo", "Tel" + (char) 233 + "fono", "Sueldo (RD$)", "Estado"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -206,8 +206,8 @@ public class ListEmpleado extends JDialog {
 			if (!empleado.isEstado()) {
 				accion = "activar";
 			}
-			int option = JOptionPane.showConfirmDialog(null, "Desea " + accion + " al empleado " + empleado.getNombre() + "?",
-					"Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea " + accion + " al empleado " + empleado.getNombre() + "?",
+					"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (empresa.cambiarEstadoEmpleado(empleado.getCedula(), !empleado.isEstado())) {

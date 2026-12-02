@@ -97,8 +97,8 @@ public class RegServicio extends JDialog {
 		panel.add(crearEtiqueta("TIPO DE SERVICIO", 320, 24, 240));
 		cbxTipo = new JComboBox<String>();
 		cbxTipo.addItem("Internet Fijo");
-		cbxTipo.addItem("Plan Movil");
-		cbxTipo.addItem("Television");
+		cbxTipo.addItem("Plan M" + (char) 243 + "vil");
+		cbxTipo.addItem("Televisi" + (char) 243 + "n");
 		estilizarCombo(cbxTipo);
 		cbxTipo.setBounds(320, 44, 240, 36);
 		cbxTipo.addActionListener(new ActionListener() {
@@ -125,13 +125,13 @@ public class RegServicio extends JDialog {
 		txtPrecio.setBounds(40, 188, 240, 36);
 		panel.add(txtPrecio);
 
-		panel.add(crearEtiqueta("DESCRIPCION (OPCIONAL)", 320, 168, 240));
+		panel.add(crearEtiqueta("DESCRIPCI" + (char) 211 + "N (OPCIONAL)", 320, 168, 240));
 		txtDescripcion = new JTextField();
 		estilizarCampo(txtDescripcion);
 		txtDescripcion.setBounds(320, 188, 240, 36);
 		panel.add(txtDescripcion);
 
-		agregarSeccion(panel, "CARACTERISTICAS", 40, 246, 520);
+		agregarSeccion(panel, "CARACTER" + (char) 205 + "STICAS", 40, 246, 520);
 
 		lblExtra1 = crearEtiqueta("", 40, 286, 240);
 		panel.add(lblExtra1);
@@ -201,10 +201,10 @@ public class RegServicio extends JDialog {
 		if ("Internet Fijo".equals(tipo)) {
 			lblExtra1.setText("BAJADA (MBPS)");
 			lblExtra2.setText("SUBIDA (MBPS)");
-			lblExtra3.setText("LIMITE DE DATOS (GB)");
+			lblExtra3.setText("L" + (char) 205 + "MITE DE DATOS (GB)");
 			lblExtra4.setText("BAJADA REDUCIDA (MBPS)");
 			chkOpcion.setText("Incluye router");
-		} else if ("Plan Movil".equals(tipo)) {
+		} else if (("Plan M" + (char) 243 + "vil").equals(tipo)) {
 			lblExtra1.setText("GIGAS INCLUIDOS");
 			lblExtra2.setText("MINUTOS LIBRES");
 			lblExtra3.setText("VELOCIDAD NORMAL (MBPS)");
@@ -274,7 +274,7 @@ public class RegServicio extends JDialog {
 			return;
 		}
 		if (precio == null || precio <= 0) {
-			mostrarError("El precio base debe ser un numero mayor que cero");
+			mostrarError("El precio base debe ser un n" + (char) 250 + "mero mayor que cero");
 			return;
 		}
 
@@ -287,15 +287,15 @@ public class RegServicio extends JDialog {
 			Float limite = leerNumero(txtExtra3.getText());
 			Integer reducida = leerEntero(txtExtra4.getText());
 			if (bajada == null || bajada <= 0) {
-				mostrarError("La bajada debe ser un numero entero mayor que cero");
+				mostrarError("La bajada debe ser un n" + (char) 250 + "mero entero mayor que cero");
 				return;
 			}
 			if (subida == null || subida <= 0) {
-				mostrarError("La subida debe ser un numero entero mayor que cero");
+				mostrarError("La subida debe ser un n" + (char) 250 + "mero entero mayor que cero");
 				return;
 			}
 			if (limite == null || limite <= 0) {
-				mostrarError("El limite de datos debe ser un numero mayor que cero");
+				mostrarError("El l" + (char) 237 + "mite de datos debe ser un n" + (char) 250 + "mero mayor que cero");
 				return;
 			}
 			if (reducida == null || reducida <= 0 || reducida > bajada) {
@@ -312,21 +312,21 @@ public class RegServicio extends JDialog {
 				inet.setMegasBajadaReducida(reducida);
 				inet.setIncluyeRouter(opcion);
 			}
-		} else if ("Plan Movil".equals(tipo)) {
+		} else if (("Plan M" + (char) 243 + "vil").equals(tipo)) {
 			Integer gigas = leerEntero(txtExtra1.getText());
 			Integer minutos = leerEntero(txtExtra2.getText());
 			Integer normal = leerEntero(txtExtra3.getText());
 			Integer reducida = leerEntero(txtExtra4.getText());
 			if (gigas == null || gigas < 0) {
-				mostrarError("Los gigas deben ser un numero entero mayor o igual a cero");
+				mostrarError("Los gigas deben ser un n" + (char) 250 + "mero entero mayor o igual a cero");
 				return;
 			}
 			if (minutos == null || minutos < 0) {
-				mostrarError("Los minutos libres deben ser un numero entero mayor o igual a cero");
+				mostrarError("Los minutos libres deben ser un n" + (char) 250 + "mero entero mayor o igual a cero");
 				return;
 			}
 			if (normal == null || normal <= 0) {
-				mostrarError("La velocidad normal debe ser un numero entero mayor que cero");
+				mostrarError("La velocidad normal debe ser un n" + (char) 250 + "mero entero mayor que cero");
 				return;
 			}
 			if (reducida == null || reducida <= 0 || reducida > normal) {
@@ -347,11 +347,11 @@ public class RegServicio extends JDialog {
 			Integer canales = leerEntero(txtExtra1.getText());
 			Integer cajillas = leerEntero(txtExtra2.getText());
 			if (canales == null || canales <= 0) {
-				mostrarError("La cantidad de canales debe ser un numero entero mayor que cero");
+				mostrarError("La cantidad de canales debe ser un n" + (char) 250 + "mero entero mayor que cero");
 				return;
 			}
 			if (cajillas == null || cajillas < 0) {
-				mostrarError("Las cajillas extra deben ser un numero entero mayor o igual a cero");
+				mostrarError("Las cajillas extra deben ser un n" + (char) 250 + "mero entero mayor o igual a cero");
 				return;
 			}
 			if (servicio == null) {
@@ -373,7 +373,7 @@ public class RegServicio extends JDialog {
 			}
 			empresa.guardarDatos();
 			ListServicio.loadServicios();
-			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			clean();
 		} else {
 			servicio.setNombre(nombre);
@@ -381,7 +381,7 @@ public class RegServicio extends JDialog {
 			servicio.setPrecioBase(precio);
 			empresa.guardarDatos();
 			ListServicio.loadServicios();
-			JOptionPane.showMessageDialog(null, "Modificacion satisfactoria", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Modificaci" + (char) 243 + "n satisfactoria", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			dispose();
 		}
 	}

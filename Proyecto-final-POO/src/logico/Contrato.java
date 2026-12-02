@@ -264,7 +264,7 @@ public class Contrato implements Serializable {
 	}
 
 	public boolean cancelar() {
-		return cancelar("Cancelacion solicitada");
+		return cancelar("Cancelaci" + (char) 243 + "n solicitada");
 	}
 
 	public boolean cancelar(String motivo) {

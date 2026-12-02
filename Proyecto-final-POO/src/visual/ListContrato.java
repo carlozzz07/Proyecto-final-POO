@@ -103,7 +103,7 @@ public class ListContrato extends JDialog {
 		panelBusqueda.setLayout(new BorderLayout(14, 0));
 		centro.add(panelBusqueda, BorderLayout.NORTH);
 
-		JLabel lblBuscar = new JLabel("BUSCAR (ID, CLIENTE O CEDULA)");
+		JLabel lblBuscar = new JLabel("BUSCAR (ID, CLIENTE O C" + (char) 201 + "DULA)");
 		lblBuscar.setForeground(grisOscuro);
 		lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		panelBusqueda.add(lblBuscar, BorderLayout.WEST);
@@ -239,8 +239,8 @@ public class ListContrato extends JDialog {
 
 	private void cancelar() {
 		if (contrato != null) {
-			int option = JOptionPane.showConfirmDialog(null, "Desea cancelar el contrato " + contrato.getIdContrato()
-					+ " de " + contrato.getCliente().getNombre() + "?", "Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea cancelar el contrato " + contrato.getIdContrato()
+					+ " de " + contrato.getCliente().getNombre() + "?", "Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (contrato.cancelar()) {
@@ -257,12 +257,12 @@ public class ListContrato extends JDialog {
 	private void reactivar() {
 		if (contrato != null) {
 			if (!contrato.getCliente().isEstado() || !contrato.getPlan().isActivo()) {
-				JOptionPane.showMessageDialog(null, "No se puede reactivar: el cliente o el plan estan inactivos", "Error",
+				JOptionPane.showMessageDialog(null, "No se puede reactivar: el cliente o el plan est" + (char) 225 + "n inactivos", "Error",
 						JOptionPane.ERROR_MESSAGE);
 				return;
 			}
-			int option = JOptionPane.showConfirmDialog(null, "Desea reactivar el contrato " + contrato.getIdContrato() + "?",
-					"Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea reactivar el contrato " + contrato.getIdContrato() + "?",
+					"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (contrato.reactivar()) {
@@ -278,15 +278,15 @@ public class ListContrato extends JDialog {
 
 	private void registrarRecarga() {
 		if (contrato != null) {
-			int option = JOptionPane.showConfirmDialog(null, "Registrar una recarga del plan " + contrato.getPlan().getNombrePlan()
-					+ " para " + contrato.getCliente().getNombre() + "?", "Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Registrar una recarga del plan " + contrato.getPlan().getNombrePlan()
+					+ " para " + contrato.getCliente().getNombre() + "?", "Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (empresa.registrarRecargaPrepago(contrato.getIdContrato())) {
 					empresa.guardarDatos();
 					loadContratos();
 					limpiarSeleccion();
-					JOptionPane.showMessageDialog(null, "Recarga registrada", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+					JOptionPane.showMessageDialog(null, "Recarga registrada", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 				} else {
 					JOptionPane.showMessageDialog(null, "No se pudo registrar la recarga", "Error", JOptionPane.ERROR_MESSAGE);
 				}
@@ -296,8 +296,8 @@ public class ListContrato extends JDialog {
 
 	private void verificarSuspensiones() {
 		int option = JOptionPane.showConfirmDialog(null,
-				"Se revisaran todos los contratos: los de pospago con facturas vencidas se suspenden\n"
-						+ "y los que llevan 3 meses sin pagar se cancelan. Desea continuar?",
+				"Se revisar" + (char) 225 + "n todos los contratos: los de pospago con facturas vencidas se suspenden\n"
+						+ "y los que llevan 3 meses sin pagar se cancelan. " + (char) 191 + "Desea continuar?",
 				"Verificar suspensiones", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			EmpresaAltice empresa = EmpresaAltice.getInstance();
@@ -305,7 +305,7 @@ public class ListContrato extends JDialog {
 			empresa.guardarDatos();
 			loadContratos();
 			limpiarSeleccion();
-			JOptionPane.showMessageDialog(null, "Verificacion terminada", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Verificaci" + (char) 243 + "n terminada", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
 

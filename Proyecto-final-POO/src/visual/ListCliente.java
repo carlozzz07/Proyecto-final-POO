@@ -104,7 +104,7 @@ public class ListCliente extends JDialog {
 		});
 		panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
 
-		String headers[] = {"Id", "Tipo", "Documento", "Nombre", "Telefono", "Direccion", "Deuda (RD$)", "Estado"};
+		String headers[] = {"Id", "Tipo", "Documento", "Nombre", "Tel" + (char) 233 + "fono", "Direcci" + (char) 243 + "n", "Deuda (RD$)", "Estado"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -208,11 +208,11 @@ public class ListCliente extends JDialog {
 					i++;
 				}
 				if (activos > 0) {
-					aviso = "\nTiene " + activos + " contrato(s) activo(s): no se le facturara mientras este inactivo.";
+					aviso = "\nTiene " + activos + " contrato(s) activo(s): no se le facturar" + (char) 225 + " mientras est" + (char) 233 + " inactivo.";
 				}
 			}
-			int option = JOptionPane.showConfirmDialog(null, "Desea " + accion + " al cliente " + cliente.getNombre() + "?" + aviso,
-					"Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea " + accion + " al cliente " + cliente.getNombre() + "?" + aviso,
+					"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (empresa.cambiarEstadoCliente(cliente.getCedula(), !cliente.isEstado())) {

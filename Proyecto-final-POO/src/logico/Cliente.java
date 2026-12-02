@@ -77,10 +77,10 @@ public class Cliente extends Persona {
 	}
 	
 	public String getTipoDocumento() {
-		if (tipoDocumento == null) {
-			return "Cedula";
+		if ("Pasaporte".equals(tipoDocumento)) {
+			return "Pasaporte";
 		}
-		return tipoDocumento;
+		return "C" + (char) 233 + "dula";
 	}
 
 	public void setTipoDocumento(String tipoDocumento) {

@@ -76,7 +76,7 @@ public class Login extends JFrame {
 	}
 
 	public Login() {
-		setTitle("Altice - Iniciar sesion");
+		setTitle("Altice - Iniciar sesi" + (char) 243 + "n");
 		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		addWindowListener(new WindowAdapter() {
 			@Override
@@ -108,13 +108,13 @@ public class Login extends JFrame {
 		barra.setBounds(44, 220, 60, 4);
 		panel.add(barra);
 
-		JLabel lblLema = new JLabel("Sistema de gestion");
+		JLabel lblLema = new JLabel("Sistema de gesti" + (char) 243 + "n");
 		lblLema.setForeground(grisClaro);
 		lblLema.setFont(new Font("Segoe UI", Font.PLAIN, 18));
 		lblLema.setBounds(44, 236, 260, 26);
 		panel.add(lblLema);
 
-		JLabel lblServicios = new JLabel("Internet  |  Movil  |  Television");
+		JLabel lblServicios = new JLabel("Internet  |  M" + (char) 243 + "vil  |  Televisi" + (char) 243 + "n");
 		lblServicios.setForeground(grisSuave);
 		lblServicios.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 		lblServicios.setBounds(44, 266, 260, 20);
@@ -132,13 +132,13 @@ public class Login extends JFrame {
 		panel.setLayout(null);
 		panel.setPreferredSize(new Dimension(440, 450));
 
-		JLabel lblTitulo = new JLabel("Iniciar sesion");
+		JLabel lblTitulo = new JLabel("Iniciar sesi" + (char) 243 + "n");
 		lblTitulo.setForeground(negro);
 		lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
 		lblTitulo.setBounds(50, 60, 340, 38);
 		panel.add(lblTitulo);
 
-		JLabel lblSubtitulo = new JLabel("Ingresa con tu usuario y contrasena");
+		JLabel lblSubtitulo = new JLabel("Ingresa con tu usuario y contrase" + (char) 241 + "a");
 		lblSubtitulo.setForeground(grisMedio);
 		lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
 		lblSubtitulo.setBounds(50, 100, 340, 20);
@@ -155,7 +155,7 @@ public class Login extends JFrame {
 		txtUsuario.setBounds(50, 170, 340, 38);
 		panel.add(txtUsuario);
 
-		JLabel lblContrasena = new JLabel("CONTRASENA");
+		JLabel lblContrasena = new JLabel("CONTRASE" + (char) 209 + "A");
 		lblContrasena.setForeground(grisOscuro);
 		lblContrasena.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		lblContrasena.setBounds(50, 226, 340, 16);
@@ -254,7 +254,7 @@ public class Login extends JFrame {
 		String contrasena = new String(pwdContrasena.getPassword());
 
 		if (estaVacio(usuario) || estaVacio(contrasena)) {
-			JOptionPane.showMessageDialog(null, "Debe ingresar usuario y contrasena", "Error", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Debe ingresar usuario y contrase" + (char) 241 + "a", "Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 
@@ -262,7 +262,7 @@ public class Login extends JFrame {
 		Persona persona = empresa.iniciarSesion(usuario, contrasena);
 
 		if (persona == null) {
-			JOptionPane.showMessageDialog(null, "Usuario o contrasena incorrectos", "Error", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Usuario o contrase" + (char) 241 + "a incorrectos", "Error", JOptionPane.ERROR_MESSAGE);
 			pwdContrasena.setText("");
 			return;
 		}

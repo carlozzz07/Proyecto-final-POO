@@ -108,7 +108,7 @@ public class PlanMovil extends Servicio {
 
 	@Override
 	public String getTipo() {
-		return "Plan Movil";
+		return "Plan M" + (char) 243 + "vil";
 	}
 
 	@Override

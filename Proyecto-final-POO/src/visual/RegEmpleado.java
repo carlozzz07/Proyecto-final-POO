@@ -101,7 +101,7 @@ public class RegEmpleado extends JDialog {
 		txtId.setBounds(40, 44, 240, 36);
 		panel.add(txtId);
 
-		panel.add(crearEtiqueta("CEDULA (11 DIGITOS)", 320, 24, 240));
+		panel.add(crearEtiqueta("C" + (char) 201 + "DULA (11 D" + (char) 205 + "GITOS)", 320, 24, 240));
 		txtCedula = new JTextField();
 		estilizarCampo(txtCedula);
 		txtCedula.setBounds(320, 44, 240, 36);
@@ -113,13 +113,13 @@ public class RegEmpleado extends JDialog {
 		txtNombre.setBounds(40, 116, 520, 36);
 		panel.add(txtNombre);
 
-		panel.add(crearEtiqueta("TELEFONO (10 DIGITOS)", 40, 168, 240));
+		panel.add(crearEtiqueta("TEL" + (char) 201 + "FONO (10 D" + (char) 205 + "GITOS)", 40, 168, 240));
 		txtTelefono = new JTextField();
 		estilizarCampo(txtTelefono);
 		txtTelefono.setBounds(40, 188, 240, 36);
 		panel.add(txtTelefono);
 
-		panel.add(crearEtiqueta("DIRECCION", 320, 168, 240));
+		panel.add(crearEtiqueta("DIRECCI" + (char) 211 + "N", 320, 168, 240));
 		txtDireccion = new JTextField();
 		estilizarCampo(txtDireccion);
 		txtDireccion.setBounds(320, 188, 240, 36);
@@ -174,7 +174,7 @@ public class RegEmpleado extends JDialog {
 		txtUsuario.setBounds(40, 450, 240, 36);
 		panel.add(txtUsuario);
 
-		panel.add(crearEtiqueta("CONTRASENA", 320, 430, 240));
+		panel.add(crearEtiqueta("CONTRASE" + (char) 209 + "A", 320, 430, 240));
 		pwdContrasena = new JPasswordField();
 		estilizarCampo(pwdContrasena);
 		pwdContrasena.setBounds(320, 450, 240, 36);
@@ -214,7 +214,7 @@ public class RegEmpleado extends JDialog {
 			lblExtra1.setText("DEPARTAMENTO");
 			lblExtra2.setText("BONO (RD$)");
 		} else {
-			lblExtra1.setText("COMISION (%)");
+			lblExtra1.setText("COMISI" + (char) 211 + "N (%)");
 			lblExtra2.setText("META MENSUAL (RD$)");
 		}
 	}
@@ -281,19 +281,19 @@ public class RegEmpleado extends JDialog {
 		String contrasena = new String(pwdContrasena.getPassword());
 
 		if (estaVacio(nombre) || estaVacio(direccion)) {
-			mostrarError("Debe llenar el nombre y la direccion");
+			mostrarError("Debe llenar el nombre y la direcci" + (char) 243 + "n");
 			return;
 		}
 		if (cedula.length() != 11 || !soloDigitos(cedula)) {
-			mostrarError("La cedula debe tener 11 digitos, sin guiones");
+			mostrarError("La c" + (char) 233 + "dula debe tener 11 d" + (char) 237 + "gitos, sin guiones");
 			return;
 		}
 		if (telefono.length() != 10 || !soloDigitos(telefono)) {
-			mostrarError("El telefono debe tener 10 digitos, sin guiones");
+			mostrarError("El tel" + (char) 233 + "fono debe tener 10 d" + (char) 237 + "gitos, sin guiones");
 			return;
 		}
 		if (estaVacio(usuario) || estaVacio(contrasena)) {
-			mostrarError("Todo empleado debe tener usuario y contrasena");
+			mostrarError("Todo empleado debe tener usuario y contrase" + (char) 241 + "a");
 			return;
 		}
 
@@ -309,7 +309,7 @@ public class RegEmpleado extends JDialog {
 
 		Float sueldo = leerNumero(txtSueldo.getText());
 		if (sueldo == null || sueldo <= 0) {
-			mostrarError("El sueldo base debe ser un numero mayor que cero");
+			mostrarError("El sueldo base debe ser un n" + (char) 250 + "mero mayor que cero");
 			return;
 		}
 
@@ -325,18 +325,18 @@ public class RegEmpleado extends JDialog {
 				return;
 			}
 			if (bono == null || bono < 0) {
-				mostrarError("El bono debe ser un numero mayor o igual a cero");
+				mostrarError("El bono debe ser un n" + (char) 250 + "mero mayor o igual a cero");
 				return;
 			}
 		} else {
 			comision = leerNumero(txtExtra1.getText());
 			meta = leerNumero(txtExtra2.getText());
 			if (comision == null || comision < 0 || comision > 100) {
-				mostrarError("La comision debe ser un numero entre 0 y 100");
+				mostrarError("La comisi" + (char) 243 + "n debe ser un n" + (char) 250 + "mero entre 0 y 100");
 				return;
 			}
 			if (meta == null || meta < 0) {
-				mostrarError("La meta mensual debe ser un numero mayor o igual a cero");
+				mostrarError("La meta mensual debe ser un n" + (char) 250 + "mero mayor o igual a cero");
 				return;
 			}
 		}
@@ -345,13 +345,13 @@ public class RegEmpleado extends JDialog {
 		EmpresaAltice empresa = EmpresaAltice.getInstance();
 		Persona existente = empresa.buscarPersonaByUsuario(usuario);
 		if (existente != null && existente != empleado) {
-			mostrarError("Ese nombre de usuario ya esta en uso");
+			mostrarError("Ese nombre de usuario ya est" + (char) 225 + " en uso");
 			return;
 		}
 
 		if (empleado == null) {
 			if (empresa.buscarEmpleadoByCedula(cedula) != null) {
-				mostrarError("Ya existe un empleado con esa cedula");
+				mostrarError("Ya existe un empleado con esa c" + (char) 233 + "dula");
 				return;
 			}
 			Empleado nuevo;
@@ -369,7 +369,7 @@ public class RegEmpleado extends JDialog {
 			}
 			empresa.guardarDatos();
 			ListEmpleado.loadEmpleados();
-			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			clean();
 		} else {
 			empleado.setNombre(nombre);
@@ -390,7 +390,7 @@ public class RegEmpleado extends JDialog {
 			}
 			empresa.guardarDatos();
 			ListEmpleado.loadEmpleados();
-			JOptionPane.showMessageDialog(null, "Modificacion satisfactoria", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Modificaci" + (char) 243 + "n satisfactoria", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			dispose();
 		}
 	}

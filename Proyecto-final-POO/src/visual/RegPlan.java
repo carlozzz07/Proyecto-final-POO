@@ -121,13 +121,13 @@ public class RegPlan extends JDialog {
 		});
 		panel.add(cbxTipoPago);
 
-		panel.add(crearEtiqueta("VIGENCIA (DIAS)", 660, 24, 160));
+		panel.add(crearEtiqueta("VIGENCIA (D" + (char) 205 + "AS)", 660, 24, 160));
 		txtVigencia = new JTextField();
 		estilizarCampo(txtVigencia);
 		txtVigencia.setBounds(660, 44, 160, 36);
 		panel.add(txtVigencia);
 
-		panel.add(crearEtiqueta("DESCRIPCION (OPCIONAL)", 40, 96, 600));
+		panel.add(crearEtiqueta("DESCRIPCI" + (char) 211 + "N (OPCIONAL)", 40, 96, 600));
 		txtDescripcion = new JTextField();
 		estilizarCampo(txtDescripcion);
 		txtDescripcion.setBounds(40, 116, 600, 36);
@@ -375,7 +375,7 @@ public class RegPlan extends JDialog {
 			try {
 				descuento = Float.parseFloat(textoDescuento);
 			} catch (NumberFormatException ex) {
-				JOptionPane.showMessageDialog(null, "El descuento debe ser un numero", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "El descuento debe ser un n" + (char) 250 + "mero", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 		}
@@ -389,11 +389,11 @@ public class RegPlan extends JDialog {
 			try {
 				diasVigencia = Integer.parseInt(txtVigencia.getText().trim());
 			} catch (NumberFormatException ex) {
-				JOptionPane.showMessageDialog(null, "La vigencia debe ser un numero entero de dias", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "La vigencia debe ser un n" + (char) 250 + "mero entero de d" + (char) 237 + "as", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 			if (diasVigencia < 1 || diasVigencia > 3650) {
-				JOptionPane.showMessageDialog(null, "La vigencia debe estar entre 1 y 3650 dias", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "La vigencia debe estar entre 1 y 3650 d" + (char) 237 + "as", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 		}
@@ -429,7 +429,7 @@ public class RegPlan extends JDialog {
 			}
 			empresa.guardarDatos();
 			ListPlan.loadPlanes();
-			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			clean();
 		} else {
 			plan.setNombrePlan(nombre);
@@ -444,7 +444,7 @@ public class RegPlan extends JDialog {
 			plan.setServicios(new ArrayList<Servicio>(enPlan));
 			empresa.guardarDatos();
 			ListPlan.loadPlanes();
-			JOptionPane.showMessageDialog(null, "Modificacion satisfactoria", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Modificaci" + (char) 243 + "n satisfactoria", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			dispose();
 		}
 	}

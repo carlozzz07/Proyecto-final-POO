@@ -40,7 +40,7 @@ public class EmpresaAltice {
 		if (!cargarDatos()) {
 			Administrativo adminInicial = new Administrativo("E-" + generadorIdEmpleado, "00000000001",
 					"Administrador General", "8090000001", "Oficina Central", "admin", "admin",
-					LocalDate.now(), 50000, "Administracion", 5000);
+					LocalDate.now(), 50000, "Administraci" + (char) 243 + "n", 5000);
 			registrarPersona(adminInicial);
 
 			Comercial comercialInicial = new Comercial("E-" + generadorIdEmpleado, "00000000002",
@@ -370,21 +370,21 @@ public class EmpresaAltice {
 	public synchronized String cambiarCredenciales(Persona persona, String contrasenaActual,
 			String nuevoUsuario, String nuevaContrasena) {
 		if (persona == null) {
-			return "No se encontro la cuenta";
+			return "No se encontr" + (char) 243 + " la cuenta";
 		}
 		if (contrasenaActual == null || !contrasenaActual.equals(persona.getContrasena())) {
-			return "La contrasena actual no es correcta";
+			return "La contrase" + (char) 241 + "a actual no es correcta";
 		}
 		if (estaVacio(nuevoUsuario)) {
-			return "El usuario no puede estar vacio";
+			return "El usuario no puede estar vac" + (char) 237 + "o";
 		}
 		String usuario = nuevoUsuario.trim();
 		Persona existente = buscarPersonaByUsuario(usuario);
 		if (existente != null && existente != persona) {
-			return "Ese usuario ya esta en uso";
+			return "Ese usuario ya est" + (char) 225 + " en uso";
 		}
 		if (!estaVacio(nuevaContrasena) && nuevaContrasena.length() < 4) {
-			return "La nueva contrasena debe tener al menos 4 caracteres";
+			return "La nueva contrase" + (char) 241 + "a debe tener al menos 4 caracteres";
 		}
 		persona.setUsuario(usuario);
 		if (!estaVacio(nuevaContrasena)) {
@@ -561,7 +561,7 @@ public class EmpresaAltice {
 		}
 
 		return "Modalidad: " + modalidad
-				+ "\nPeriodo: " + periodo
+				+ "\nPer" + (char) 237 + "odo: " + periodo
 				+ "\nContratos activos: " + cantidadContratos
 				+ "\nTotal facturado: RD$" + String.format("%.2f", totalFacturado);
 	}

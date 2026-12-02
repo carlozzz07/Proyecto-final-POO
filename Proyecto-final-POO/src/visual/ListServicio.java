@@ -69,7 +69,7 @@ public class ListServicio extends JDialog {
 		setContentPane(contentPane);
 
 		contentPane.add(crearEncabezado("Listado de servicios",
-				"Internet fijo, plan movil y television, con sus promociones y consumo", 30), BorderLayout.NORTH);
+				"Internet fijo, plan m" + (char) 243 + "vil y televisi" + (char) 243 + "n, con sus promociones y consumo", 30), BorderLayout.NORTH);
 		contentPane.add(crearCentro(), BorderLayout.CENTER);
 		contentPane.add(crearBotones(), BorderLayout.SOUTH);
 		loadServicios();
@@ -108,7 +108,7 @@ public class ListServicio extends JDialog {
 		});
 		panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
 
-		String headers[] = {"Id", "Tipo", "Nombre", "Detalle", "Precio (RD$)", "Promocion", "Estado"};
+		String headers[] = {"Id", "Tipo", "Nombre", "Detalle", "Precio (RD$)", "Promoci" + (char) 243 + "n", "Estado"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -164,7 +164,7 @@ public class ListServicio extends JDialog {
 		consumobtn.setEnabled(false);
 		barra.add(consumobtn);
 
-		promobtn = new JButton("Promocion");
+		promobtn = new JButton("Promoci" + (char) 243 + "n");
 		estilizarBotonContorno(promobtn);
 		promobtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -226,8 +226,8 @@ public class ListServicio extends JDialog {
 			if (!servicio.isActivo()) {
 				accion = "activar";
 			}
-			int option = JOptionPane.showConfirmDialog(null, "Desea " + accion + " el servicio " + servicio.getNombre() + "?",
-					"Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea " + accion + " el servicio " + servicio.getNombre() + "?",
+					"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (empresa.cambiarEstadoServicio(servicio.getIdServicio(), !servicio.isActivo())) {
@@ -254,9 +254,9 @@ public class ListServicio extends JDialog {
 		EmpresaAltice empresa = EmpresaAltice.getInstance();
 		if (servicio.isTienePromocion()) {
 			int option = JOptionPane.showConfirmDialog(this,
-					"Este servicio tiene una promocion de " + String.format("%.0f", servicio.getPorcentajeDescuento())
-							+ "% (" + servicio.getMesesPromocionRestantes() + " meses restantes).\nDesea quitarla?",
-					"Promocion", JOptionPane.YES_NO_OPTION);
+					"Este servicio tiene una promoci" + (char) 243 + "n de " + String.format("%.0f", servicio.getPorcentajeDescuento())
+							+ "% (" + servicio.getMesesPromocionRestantes() + " meses restantes).\n" + (char) 191 + "Desea quitarla?",
+					"Promoci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				servicio.quitarPromocion();
 				empresa.guardarDatos();
@@ -272,12 +272,12 @@ public class ListServicio extends JDialog {
 		panel.setBackground(blanco);
 		panel.setLayout(new java.awt.GridLayout(0, 1, 0, 6));
 		panel.add(new JLabel("Servicio: " + servicio.getNombre()));
-		panel.add(new JLabel("DURACION (MESES)"));
+		panel.add(new JLabel("DURACI" + (char) 211 + "N (MESES)"));
 		panel.add(txtMeses);
 		panel.add(new JLabel("DESCUENTO (%)"));
 		panel.add(txtDescuento);
 
-		int option = JOptionPane.showConfirmDialog(this, panel, "Activar promocion", JOptionPane.OK_CANCEL_OPTION,
+		int option = JOptionPane.showConfirmDialog(this, panel, "Activar promoci" + (char) 243 + "n", JOptionPane.OK_CANCEL_OPTION,
 				JOptionPane.PLAIN_MESSAGE);
 		if (option == JOptionPane.OK_OPTION) {
 			int meses = 0;
@@ -286,17 +286,17 @@ public class ListServicio extends JDialog {
 				meses = Integer.parseInt(txtMeses.getText().trim());
 				descuento = Float.parseFloat(txtDescuento.getText().trim().replace(',', '.'));
 			} catch (NumberFormatException ex) {
-				JOptionPane.showMessageDialog(null, "Escriba numeros validos para los meses y el descuento", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "Escriba n" + (char) 250 + "meros v" + (char) 225 + "lidos para los meses y el descuento", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 			if (servicio.activarPromocion(meses, descuento)) {
 				empresa.guardarDatos();
 				loadServicios();
 				limpiarSeleccion();
-				JOptionPane.showMessageDialog(null, "Promocion activada", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+				JOptionPane.showMessageDialog(null, "Promoci" + (char) 243 + "n activada", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			} else {
 				JOptionPane.showMessageDialog(null,
-						"No se pudo activar la promocion.\nEl servicio debe estar activo, los meses deben ser mayores que cero\ny el descuento debe estar entre 0 y 100.",
+						"No se pudo activar la promoci" + (char) 243 + "n.\nEl servicio debe estar activo, los meses deben ser mayores que cero\ny el descuento debe estar entre 0 y 100.",
 						"Error", JOptionPane.ERROR_MESSAGE);
 			}
 		}
@@ -350,7 +350,7 @@ public class ListServicio extends JDialog {
 			try {
 				gb = Float.parseFloat(txtGB.getText().trim().replace(',', '.'));
 			} catch (NumberFormatException ex) {
-				JOptionPane.showMessageDialog(null, "Escriba un numero valido de GB", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "Escriba un n" + (char) 250 + "mero v" + (char) 225 + "lido de GB", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 			boolean ok = false;
@@ -360,21 +360,21 @@ public class ListServicio extends JDialog {
 				ok = inet.registrarConsumo(gb);
 				resultado = "Bajada actual: " + inet.obtenerVelocidadBajadaActual() + " Mbps";
 				if (inet.superoLimiteDatos()) {
-					resultado = resultado + " (se supero el limite, velocidad reducida)";
+					resultado = resultado + " (se super" + (char) 243 + " el l" + (char) 237 + "mite, velocidad reducida)";
 				}
 			} else {
 				PlanMovil movil = (PlanMovil) servicio;
 				ok = movil.registrarConsumoGigas(gb);
 				resultado = "Velocidad actual: " + movil.obtenerVelocidadActual() + " Mbps";
 				if (movil.superoLimiteDatos()) {
-					resultado = resultado + " (se supero el limite, velocidad reducida)";
+					resultado = resultado + " (se super" + (char) 243 + " el l" + (char) 237 + "mite, velocidad reducida)";
 				}
 			}
 			if (ok) {
 				empresa.guardarDatos();
 				loadServicios();
 				limpiarSeleccion();
-				JOptionPane.showMessageDialog(null, "Consumo registrado.\n" + resultado, "Informacion", JOptionPane.INFORMATION_MESSAGE);
+				JOptionPane.showMessageDialog(null, "Consumo registrado.\n" + resultado, "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			} else {
 				JOptionPane.showMessageDialog(null, "Los GB a registrar deben ser mayores que cero", "Error", JOptionPane.ERROR_MESSAGE);
 			}
@@ -387,7 +387,7 @@ public class ListServicio extends JDialog {
 			empresa.guardarDatos();
 			loadServicios();
 			limpiarSeleccion();
-			JOptionPane.showMessageDialog(null, "Consumo reiniciado", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Consumo reiniciado", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
 

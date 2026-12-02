@@ -88,7 +88,7 @@ public class RegCliente extends JDialog {
 
 		panel.add(crearEtiqueta("TIPO DE DOCUMENTO", 180, 24, 150));
 		cbxTipoDoc = new JComboBox<String>();
-		cbxTipoDoc.addItem("Cedula");
+		cbxTipoDoc.addItem("C" + (char) 233 + "dula");
 		cbxTipoDoc.addItem("Pasaporte");
 		cbxTipoDoc.setFont(new Font("Segoe UI", Font.PLAIN, 14));
 		cbxTipoDoc.setForeground(negro);
@@ -103,7 +103,7 @@ public class RegCliente extends JDialog {
 		});
 		panel.add(cbxTipoDoc);
 
-		lblDocumento = crearEtiqueta("CEDULA (11 DIGITOS)", 350, 24, 210);
+		lblDocumento = crearEtiqueta("C" + (char) 201 + "DULA (11 D" + (char) 205 + "GITOS)", 350, 24, 210);
 		panel.add(lblDocumento);
 		txtCedula = new JTextField();
 		estilizarCampo(txtCedula);
@@ -116,13 +116,13 @@ public class RegCliente extends JDialog {
 		txtNombre.setBounds(40, 116, 520, 36);
 		panel.add(txtNombre);
 
-		panel.add(crearEtiqueta("TELEFONO (10 DIGITOS)", 40, 168, 240));
+		panel.add(crearEtiqueta("TEL" + (char) 201 + "FONO (10 D" + (char) 205 + "GITOS)", 40, 168, 240));
 		txtTelefono = new JTextField();
 		estilizarCampo(txtTelefono);
 		txtTelefono.setBounds(40, 188, 240, 36);
 		panel.add(txtTelefono);
 
-		panel.add(crearEtiqueta("DIRECCION", 320, 168, 240));
+		panel.add(crearEtiqueta("DIRECCI" + (char) 211 + "N", 320, 168, 240));
 		txtDireccion = new JTextField();
 		estilizarCampo(txtDireccion);
 		txtDireccion.setBounds(320, 188, 240, 36);
@@ -136,7 +136,7 @@ public class RegCliente extends JDialog {
 		txtUsuario.setBounds(40, 306, 240, 36);
 		panel.add(txtUsuario);
 
-		panel.add(crearEtiqueta("CONTRASENA", 320, 286, 240));
+		panel.add(crearEtiqueta("CONTRASE" + (char) 209 + "A", 320, 286, 240));
 		pwdContrasena = new JPasswordField();
 		estilizarCampo(pwdContrasena);
 		pwdContrasena.setBounds(320, 306, 240, 36);
@@ -211,7 +211,7 @@ public class RegCliente extends JDialog {
 		if ("Pasaporte".equals(cbxTipoDoc.getSelectedItem())) {
 			lblDocumento.setText("PASAPORTE (5-20 CARACTERES)");
 		} else {
-			lblDocumento.setText("CEDULA (11 DIGITOS)");
+			lblDocumento.setText("C" + (char) 201 + "DULA (11 D" + (char) 205 + "GITOS)");
 		}
 	}
 
@@ -225,28 +225,28 @@ public class RegCliente extends JDialog {
 		String contrasena = new String(pwdContrasena.getPassword());
 
 		if (estaVacio(nombre) || estaVacio(direccion)) {
-			JOptionPane.showMessageDialog(null, "Debe llenar el nombre y la direccion", "Error", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Debe llenar el nombre y la direcci" + (char) 243 + "n", "Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		if ("Pasaporte".equals(tipoDoc)) {
 			documento = documento.toUpperCase();
 			if (documento.length() < 5 || documento.length() > 20 || !soloLetrasODigitos(documento)) {
-				JOptionPane.showMessageDialog(null, "El pasaporte debe tener entre 5 y 20 letras o numeros, sin espacios ni guiones",
+				JOptionPane.showMessageDialog(null, "El pasaporte debe tener entre 5 y 20 letras o n" + (char) 250 + "meros, sin espacios ni guiones",
 						"Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 		} else {
 			if (documento.length() != 11 || !soloDigitos(documento)) {
-				JOptionPane.showMessageDialog(null, "La cedula debe tener 11 digitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "La c" + (char) 233 + "dula debe tener 11 d" + (char) 237 + "gitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 		}
 		if (telefono.length() != 10 || !soloDigitos(telefono)) {
-			JOptionPane.showMessageDialog(null, "El telefono debe tener 10 digitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, "El tel" + (char) 233 + "fono debe tener 10 d" + (char) 237 + "gitos, sin guiones", "Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		if (estaVacio(usuario) != estaVacio(contrasena)) {
-			JOptionPane.showMessageDialog(null, "Si asigna acceso al cliente, debe llenar usuario y contrasena (o dejar ambos en blanco)",
+			JOptionPane.showMessageDialog(null, "Si asigna acceso al cliente, debe llenar usuario y contrase" + (char) 241 + "a (o dejar ambos en blanco)",
 					"Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
@@ -259,7 +259,7 @@ public class RegCliente extends JDialog {
 		if (!usuario.equals("")) {
 			Persona existente = empresa.buscarPersonaByUsuario(usuario);
 			if (existente != null && existente != cliente) {
-				JOptionPane.showMessageDialog(null, "Ese nombre de usuario ya esta en uso", "Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "Ese nombre de usuario ya est" + (char) 225 + " en uso", "Error", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 		}
@@ -274,7 +274,7 @@ public class RegCliente extends JDialog {
 			empresa.registrarPersona(nuevo);
 			empresa.guardarDatos();
 			ListCliente.loadClientes();
-			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Registro satisfactorio", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			clean();
 		} else {
 			cliente.setNombre(nombre);
@@ -284,7 +284,7 @@ public class RegCliente extends JDialog {
 			cliente.setContrasena(contrasena);
 			empresa.guardarDatos();
 			ListCliente.loadClientes();
-			JOptionPane.showMessageDialog(null, "Modificacion satisfactoria", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Modificaci" + (char) 243 + "n satisfactoria", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			dispose();
 		}
 	}

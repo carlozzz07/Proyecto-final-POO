@@ -135,7 +135,7 @@ public class ListFactura extends JDialog {
 		panelBusqueda.setLayout(new BorderLayout(14, 0));
 		centro.add(panelBusqueda, BorderLayout.NORTH);
 
-		JLabel lblBuscar = new JLabel("BUSCAR (ID, NCF, CLIENTE O CEDULA)");
+		JLabel lblBuscar = new JLabel("BUSCAR (ID, NCF, CLIENTE O C" + (char) 201 + "DULA)");
 		lblBuscar.setForeground(grisOscuro);
 		lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		panelBusqueda.add(lblBuscar, BorderLayout.WEST);
@@ -177,7 +177,7 @@ public class ListFactura extends JDialog {
 		});
 		panelBusqueda.add(cbxFiltro, BorderLayout.EAST);
 
-		String headers[] = {"Id", "NCF", "Cliente", "Contrato", "Emision", "Vencimiento", "Total", "Estado"};
+		String headers[] = {"Id", "NCF", "Cliente", "Contrato", "Emisi" + (char) 243 + "n", "Vencimiento", "Total", "Estado"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -507,7 +507,7 @@ public class ListFactura extends JDialog {
 				+ "\nCliente: " + factura.getContrato().getCliente().getNombre()
 				+ "\nContrato: " + factura.getContrato().getIdContrato()
 				+ "\nPlan: " + factura.getContrato().getPlan().getNombrePlan()
-				+ "\nEmision: " + fecha(factura.getFechaEmision())
+				+ "\nEmisi" + (char) 243 + "n: " + fecha(factura.getFechaEmision())
 				+ "\nVencimiento: " + fecha(factura.getFechaVencimiento())
 				+ "\nEstado: " + textoEstado(factura);
 		if (factura.isPagada()) {
@@ -524,13 +524,13 @@ public class ListFactura extends JDialog {
 			return;
 		}
 		if (factura.isPagada()) {
-			JOptionPane.showMessageDialog(null, "La factura ya esta pagada", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "La factura ya est" + (char) 225 + " pagada", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			return;
 		}
 		int option = JOptionPane.showConfirmDialog(null,
-				"Marcar como pagada la factura " + factura.getIdFactura() + " por RD$ "
+				(char) 191 + "Marcar como pagada la factura " + factura.getIdFactura() + " por RD$ "
 						+ String.format("%,.2f", factura.getTotal()) + "?",
-				"Confirmacion", JOptionPane.YES_NO_OPTION);
+				"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			String id = factura.getIdFactura();
 			Contrato contrato = factura.getContrato();
@@ -545,15 +545,15 @@ public class ListFactura extends JDialog {
 			if (contrato != null) {
 				if (!contrato.isActivo()) {
 					mensaje = mensaje + "\nEl contrato " + contrato.getIdContrato()
-							+ " esta cancelado. Puede reactivarse desde el listado de contratos.";
+							+ " est" + (char) 225 + " cancelado. Puede reactivarse desde el listado de contratos.";
 				} else if (estabaSuspendido && !contrato.isSuspendido()) {
-					mensaje = mensaje + "\nEl contrato " + contrato.getIdContrato() + " ya no esta suspendido.";
+					mensaje = mensaje + "\nEl contrato " + contrato.getIdContrato() + " ya no est" + (char) 225 + " suspendido.";
 				} else if (contrato.isSuspendido()) {
 					mensaje = mensaje + "\nEl contrato " + contrato.getIdContrato()
 							+ " sigue suspendido (" + contrato.getMotivoSuspension() + ").";
 				}
 			}
-			JOptionPane.showMessageDialog(null, mensaje, "Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, mensaje, "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
 
@@ -585,10 +585,10 @@ public class ListFactura extends JDialog {
 
 	private void ejecutarVerificacion() {
 		int option = JOptionPane.showConfirmDialog(null,
-				"Se revisaran todos los contratos:\n"
+				"Se revisar" + (char) 225 + "n todos los contratos:\n"
 						+ "- Postpago: se suspenden con facturas vencidas y se cancelan con 3 facturas vencidas o 3 meses de atraso.\n"
 						+ "- Prepago: se suspenden al terminar la vigencia de su plan sin recarga.\n\n"
-						+ "Desea continuar?",
+						+ (char) 191 + "Desea continuar?",
 				"Verificar suspensiones", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			EmpresaAltice empresa = EmpresaAltice.getInstance();
@@ -600,9 +600,9 @@ public class ListFactura extends JDialog {
 			loadFacturas();
 			limpiarSeleccion();
 
-			JOptionPane.showMessageDialog(null, "Verificacion terminada.\n\nContratos suspendidos: " + suspendidosAntes
+			JOptionPane.showMessageDialog(null, "Verificaci" + (char) 243 + "n terminada.\n\nContratos suspendidos: " + suspendidosAntes
 					+ " -> " + contarSuspendidos() + "\nContratos cancelados: " + canceladosAntes + " -> " + contarCancelados(),
-					"Informacion", JOptionPane.INFORMATION_MESSAGE);
+					"Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
 

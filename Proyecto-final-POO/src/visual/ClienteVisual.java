@@ -118,7 +118,7 @@ public class ClienteVisual extends JFrame {
 		});
 		panelIzquierdo.add(btnMisFacturas);
 
-		JButton btnCatalogoPlanes = new JButton("Catalogo de planes");
+		JButton btnCatalogoPlanes = new JButton("Cat" + (char) 225 + "logo de planes");
 		estilizarBotonMenu(btnCatalogoPlanes);
 		btnCatalogoPlanes.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -134,7 +134,7 @@ public class ClienteVisual extends JFrame {
 		panelDerecho.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 16));
 		encabezado.add(panelDerecho, BorderLayout.EAST);
 		
-		JButton btnConfiguracion = new JButton("Configuracion");
+		JButton btnConfiguracion =new JButton("Configuraci" + (char) 243 + "n");
 		estilizarBotonContorno(btnConfiguracion);
 		btnConfiguracion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -143,7 +143,7 @@ public class ClienteVisual extends JFrame {
 		});
 		panelDerecho.add(btnConfiguracion);
 
-		JButton btnCerrarSesion = new JButton("Cerrar sesion");
+		JButton btnCerrarSesion = new JButton("Cerrar sesi" + (char) 243 + "n");
 		estilizarBotonContorno(btnCerrarSesion);
 		btnCerrarSesion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -301,7 +301,7 @@ public class ClienteVisual extends JFrame {
 	}
 
 	private void salir() {
-		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
+		int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			detenerHiloDashboard();
 			Login.detenerVerificadorSuspensiones();
@@ -319,16 +319,16 @@ public class ClienteVisual extends JFrame {
 		JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
 		panel.add(new JLabel("Usuario"));
 		panel.add(txtUsuario);
-		panel.add(new JLabel("Contrasena actual"));
+		panel.add(new JLabel("Contrase" + (char) 241 + "a actual"));
 		panel.add(pwdActual);
-		panel.add(new JLabel("Nueva contrasena (opcional)"));
+		panel.add(new JLabel("Nueva contrase" + (char) 241 + "a (opcional)"));
 		panel.add(pwdNueva);
-		panel.add(new JLabel("Confirmar nueva contrasena"));
+		panel.add(new JLabel("Confirmar nueva contrase" + (char) 241 + "a"));
 		panel.add(pwdConfirmar);
 
 		boolean terminado = false;
 		while (!terminado) {
-			int opcion = JOptionPane.showConfirmDialog(this, panel, "Configuracion de cuenta",
+			int opcion = JOptionPane.showConfirmDialog(this, panel, "Configuraci" + (char) 243 + "n de cuenta",
 					JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 			if (opcion != JOptionPane.OK_OPTION) {
 				terminado = true;
@@ -338,7 +338,7 @@ public class ClienteVisual extends JFrame {
 				String error = null;
 
 				if (!nueva.equals(confirmar)) {
-					error = "La confirmacion no coincide con la nueva contrasena";
+					error = "La confirmaci" + (char) 243 + "n no coincide con la nueva contrase" + (char) 241 + "a";
 					pwdNueva.setText("");
 					pwdConfirmar.setText("");
 				} else {
@@ -360,7 +360,7 @@ public class ClienteVisual extends JFrame {
 					JOptionPane.showMessageDialog(this, error, "Error", JOptionPane.ERROR_MESSAGE);
 				} else {
 					JOptionPane.showMessageDialog(this, "Credenciales actualizadas correctamente",
-							"Informacion", JOptionPane.INFORMATION_MESSAGE);
+							"Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 					terminado = true;
 				}
 			}

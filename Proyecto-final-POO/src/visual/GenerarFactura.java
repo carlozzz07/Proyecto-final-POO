@@ -52,7 +52,7 @@ public class GenerarFactura extends JDialog {
 		contentPane.setLayout(new BorderLayout(0, 0));
 		setContentPane(contentPane);
 
-		contentPane.add(crearEncabezado("Generar facturas", "Facturacion mensual", 40), BorderLayout.NORTH);
+		contentPane.add(crearEncabezado("Generar facturas", "Facturaci" + (char) 243 + "n mensual", 40), BorderLayout.NORTH);
 		contentPane.add(crearFormulario(), BorderLayout.CENTER);
 		contentPane.add(crearBotones(), BorderLayout.SOUTH);
 	}
@@ -62,7 +62,7 @@ public class GenerarFactura extends JDialog {
 		panel.setBackground(blanco);
 		panel.setLayout(null);
 
-		panel.add(crearTextoInfo("Se facturan los contratos activos del periodo escogido.", 40, 28, 400));
+		panel.add(crearTextoInfo("Se facturan los contratos activos del per" + (char) 237 + "odo escogido.", 40, 28, 400));
 
 		panel.add(crearEtiqueta("MES", 40, 72, 190));
 		cbxMes = new JComboBox<String>();
@@ -72,7 +72,7 @@ public class GenerarFactura extends JDialog {
 		cbxMes.setBounds(40, 92, 190, 38);
 		panel.add(cbxMes);
 
-		panel.add(crearEtiqueta("ANIO", 250, 72, 190));
+		panel.add(crearEtiqueta("A" + (char) 209 + "O", 250, 72, 190));
 		cbxAnio = new JComboBox<Integer>();
 		int anioActual = LocalDate.now().getYear();
 		cbxAnio.addItem(anioActual - 1);
@@ -117,8 +117,8 @@ public class GenerarFactura extends JDialog {
 		LocalDate periodo = LocalDate.of(anio, mes, 1);
 		LocalDate mesActual = LocalDate.now().withDayOfMonth(1);
 		if (periodo.isAfter(mesActual)) {
-			JOptionPane.showMessageDialog(null, "No se pueden generar facturas para un periodo futuro.",
-					"Validacion", JOptionPane.WARNING_MESSAGE);
+			JOptionPane.showMessageDialog(null, "No se pueden generar facturas para un per" + (char) 237 + "odo futuro.",
+					"Validaci" + (char) 243 + "n", JOptionPane.WARNING_MESSAGE);
 			return;
 		}
 
@@ -126,12 +126,12 @@ public class GenerarFactura extends JDialog {
 		int cantidad = empresa.generarFacturasDelMes(solicitante, mes, anio);
 
 		if (cantidad == 0) {
-			JOptionPane.showMessageDialog(null, "No se genero ninguna factura. Puede que no haya contratos por facturar\nen ese periodo o que ya esten facturados.",
-					"Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "No se gener" + (char) 243 + " ninguna factura. Puede que no haya contratos por facturar\nen ese per" + (char) 237 + "odo o que ya est" + (char) 233 + "n facturados.",
+					"Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 		} else {
 			empresa.guardarDatos();
-			JOptionPane.showMessageDialog(null, "Se generaron " + cantidad + " factura(s) del periodo " + mes + "/" + anio,
-					"Informacion", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "Se generaron " + cantidad + " factura(s) del per" + (char) 237 + "odo " + mes + "/" + anio,
+					"Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
 			dispose();
 		}
 	}

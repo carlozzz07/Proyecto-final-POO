@@ -171,7 +171,7 @@ public class ComercialVisual extends JFrame {
 		panelDerecho.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 16));
 		encabezado.add(panelDerecho, BorderLayout.EAST);
 
-		JButton btnCerrarSesion = new JButton("Cerrar sesion");
+		JButton btnCerrarSesion = new JButton("Cerrar sesi" + (char) 243 + "n");
 		estilizarBotonContorno(btnCerrarSesion);
 		btnCerrarSesion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -321,7 +321,7 @@ public class ComercialVisual extends JFrame {
 	}
 
 	private void salir() {
-		int option = JOptionPane.showConfirmDialog(null, "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
+		int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			detenerHiloDashboard();
 			Login.detenerVerificadorSuspensiones();
@@ -376,7 +376,7 @@ public class ComercialVisual extends JFrame {
 				+ "<br>Ventas del mes: RD$ " + String.format("%,.2f", ventas)
 				+ "<br>Meta mensual: RD$ " + String.format("%,.2f", meta)
 				+ "  |  Cumplimiento: " + cumplimiento
-				+ "<br>Comision del mes (" + String.format("%.1f", comercial.getPorcentajeComision())
+				+ "<br>Comisi" + (char) 243 + "n del mes (" + String.format("%.1f", comercial.getPorcentajeComision())
 				+ "%): RD$ " + String.format("%,.2f", comision) + "</html>");
 		resumen.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 		resumen.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));

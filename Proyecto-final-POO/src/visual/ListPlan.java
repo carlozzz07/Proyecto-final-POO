@@ -70,9 +70,9 @@ public class ListPlan extends JDialog {
 		String titulo = "Listado de planes";
 		String subtitulo = "Seleccione un plan para actualizarlo o cambiar su estado";
 		if (soloLectura) {
-			titulo = "Catalogo de planes";
+			titulo = "Cat" + (char) 225 + "logo de planes";
 			subtitulo = "Consulte los planes disponibles y el detalle de los servicios incluidos";
-			setTitle("Altice - Catalogo de Planes");
+			setTitle("Altice - Cat" + (char) 225 + "logo de Planes");
 		} else {
 			setTitle("Altice - Listado de Planes");
 		}
@@ -123,7 +123,7 @@ public class ListPlan extends JDialog {
 		});
 		panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
 
-		String headers[] = {"Id", "Plan", "Pago", "Servicios", "Precio (RD$)", "Contratos activos", "Estado", "Descripcion", "Vigencia"};
+		String headers[] = {"Id", "Plan", "Pago", "Servicios", "Precio (RD$)", "Contratos activos", "Estado", "Descripci" + (char) 243 + "n", "Vigencia"};
 		model = new DefaultTableModel() {
 			public boolean isCellEditable(int fila, int columna) {
 				return false;
@@ -250,10 +250,10 @@ public class ListPlan extends JDialog {
 			if (dias < 1) {
 				dias = 30;
 			}
-			texto = texto + "\nVigencia: " + dias + " dia(s)";
+			texto = texto + "\nVigencia: " + dias + " d" + (char) 237 + "a(s)";
 		}
 		if (plan.getDescripcion() != null && !plan.getDescripcion().trim().equals("")) {
-			texto = texto + "\nDescripcion: " + plan.getDescripcion();
+			texto = texto + "\nDescripci" + (char) 243 + "n: " + plan.getDescripcion();
 		}
 		texto = texto + "\n\nServicios incluidos:";
 		ArrayList<Servicio> servicios = plan.getServicios();
@@ -303,8 +303,8 @@ public class ListPlan extends JDialog {
 			if (!plan.isActivo()) {
 				accion = "activar";
 			}
-			int option = JOptionPane.showConfirmDialog(null, "Desea " + accion + " el plan " + plan.getNombrePlan() + "?",
-					"Confirmacion", JOptionPane.YES_NO_OPTION);
+			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea " + accion + " el plan " + plan.getNombrePlan() + "?",
+					"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (empresa.cambiarEstadoPlan(plan.getIdPlan(), !plan.isActivo())) {
@@ -391,7 +391,7 @@ public class ListPlan extends JDialog {
 					if (dias < 1) {
 						dias = 30;
 					}
-					row[8] = dias + " dias";
+					row[8] = dias + " d" + (char) 237 + "as";
 				}
 				model.addRow(row);
 			}

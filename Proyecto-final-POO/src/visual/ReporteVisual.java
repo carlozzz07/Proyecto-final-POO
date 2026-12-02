@@ -88,7 +88,7 @@ public class ReporteVisual extends JDialog {
 				panelEncabezado.add(lblTitulo);
 			}
 			{
-				JLabel lblSubtitulo = new JLabel("Clientes con deuda y facturacion por modalidad");
+				JLabel lblSubtitulo = new JLabel("Clientes con deuda y facturaci" + (char) 243 + "n por modalidad");
 				lblSubtitulo.setForeground(new Color(170, 170, 170));
 				lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 				panelEncabezado.add(lblSubtitulo);
@@ -114,7 +114,7 @@ public class ReporteVisual extends JDialog {
 					{
 						modeloDeudores = new DefaultTableModel(
 								new Object[][] {},
-								new String[] { "Id", "Cedula", "Nombre", "Telefono", "Contratos activos", "Suspendidos", "Deuda (RD$)" }
+								new String[] { "Id", "C" + (char) 233 + "dula", "Nombre", "Tel" + (char) 233 + "fono", "Contratos activos", "Suspendidos", "Deuda (RD$)" }
 						) {
 							@Override
 							public boolean isCellEditable(int row, int column) {
@@ -163,7 +163,7 @@ public class ReporteVisual extends JDialog {
 				JPanel panelPeriodo = new JPanel();
 				panelPeriodo.setBackground(new Color(255, 255, 255));
 				panelPeriodo.setBorder(new EmptyBorder(16, 16, 14, 16));
-				tabbedPane.addTab("Periodo y modalidad", null, panelPeriodo, null);
+				tabbedPane.addTab("Per" + (char) 237 + "odo y modalidad", null, panelPeriodo, null);
 				panelPeriodo.setLayout(new BorderLayout(0, 14));
 				{
 					JPanel panelFiltros = new JPanel();
@@ -343,7 +343,7 @@ public class ReporteVisual extends JDialog {
 			if (fin.isBefore(inicio)) {
 				JOptionPane.showMessageDialog(this,
 						"La fecha final no puede ser anterior a la fecha inicial.",
-						"Validacion", JOptionPane.WARNING_MESSAGE);
+						"Validaci" + (char) 243 + "n", JOptionPane.WARNING_MESSAGE);
 				return;
 			}
 			boolean esPrepago = "Prepago".equals(cbxModalidad.getSelectedItem());
@@ -351,7 +351,7 @@ public class ReporteVisual extends JDialog {
 			txtResultadoPeriodo.setText(resultado);
 		} catch (DateTimeParseException ex) {
 			JOptionPane.showMessageDialog(this,
-					"Formato de fecha invalido. Use dd/MM/yyyy (ejemplo: 01/11/2026).",
+					"Formato de fecha inv" + (char) 225 + "lido. Use dd/MM/yyyy (ejemplo: 01/11/2026).",
 					"Formato de fecha", JOptionPane.ERROR_MESSAGE);
 		}
 	}
