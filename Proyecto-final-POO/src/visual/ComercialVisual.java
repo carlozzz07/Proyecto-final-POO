@@ -287,9 +287,23 @@ public class ComercialVisual extends JFrame {
 		plot.setRenderer(renderer);
 
 		ChartPanel panelGrafica = new ChartPanel(chartBarras);
+		evitarDeformacion(panelGrafica);
 		panelGrafica.setBackground(blanco);
 		panelGrafica.setBorder(BorderFactory.createLineBorder(grisBorde, 1));
 		return panelGrafica;
+	}
+
+	/**
+	 * Por defecto ChartPanel dibuja la grafica entre 300x200 y 800x600 y la
+	 * estira o encoge si el panel es mas grande o mas pequeno, lo que deforma
+	 * los textos. Con estos limites la grafica siempre se dibuja al tamano real
+	 * del panel.
+	 */
+	private void evitarDeformacion(ChartPanel panel) {
+		panel.setMinimumDrawWidth(0);
+		panel.setMinimumDrawHeight(0);
+		panel.setMaximumDrawWidth(Integer.MAX_VALUE);
+		panel.setMaximumDrawHeight(Integer.MAX_VALUE);
 	}
 
 	private JPanel crearBarraEstado() {
