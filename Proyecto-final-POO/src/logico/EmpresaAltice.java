@@ -237,6 +237,8 @@ public class EmpresaAltice {
 			if (fechaEmision.isAfter(mesActual)) {
 				return 0;
 			}
+			int facturasPrevias = facturas.size();
+			ArrayList<Servicio> serviciosConPromo = new ArrayList<>();
 			int i = 0;
 			while (i < personas.size()) {
 				if (personas.get(i) instanceof Cliente && personas.get(i).isEstado()) {
@@ -249,6 +251,7 @@ public class EmpresaAltice {
 								&& contrato.getFechaInicio() != null
 								&& !fechaEmision.isBefore(contrato.getFechaInicio().withDayOfMonth(1))
 								&& !contrato.tieneFacturaEnPeriodo(mes, anio)) {
+							registrarServiciosConPromocion(contrato, mes, anio, facturasPrevias, serviciosConPromo);
 							String idFac = "FAC-" + generadorIdFactura;
 							String ncf = String.format("B01%08d", generadorIdFactura);
 							Factura nuevaFactura = new Factura(idFac, ncf, fechaEmision, contrato);
@@ -260,8 +263,62 @@ public class EmpresaAltice {
 				}
 				i++;
 			}
+			int k = 0;
+			while (k < serviciosConPromo.size()) {
+				serviciosConPromo.get(k).consumirMesPromocion();
+				k++;
+			}
 		}
 		return generadas;
+	}
+
+	private boolean servicioYaFacturadoEnPeriodo(Servicio servicio, int mes, int anio, int limiteFacturas) {
+		int i = 0;
+		while (i < limiteFacturas) {
+			Factura f = facturas.get(i);
+			LocalDate emision = f.getFechaEmision();
+			if (emision != null && emision.getMonthValue() == mes && emision.getYear() == anio
+					&& f.getContrato() != null && !f.getContrato().esPrepago()
+					&& f.getContrato().getPlan() != null
+					&& f.getContrato().getPlan().getServicios() != null) {
+				ArrayList<Servicio> lista = f.getContrato().getPlan().getServicios();
+				int j = 0;
+				while (j < lista.size()) {
+					if (servicio.equals(lista.get(j))) {
+						return true;
+					}
+					j++;
+				}
+			}
+			i++;
+		}
+		return false;
+	}
+
+	private void registrarServiciosConPromocion(Contrato contrato, int mes, int anio,
+			int limiteFacturas, ArrayList<Servicio> acumulados) {
+		if (contrato == null || contrato.getPlan() == null || contrato.getPlan().getServicios() == null) {
+			return;
+		}
+		ArrayList<Servicio> lista = contrato.getPlan().getServicios();
+		int i = 0;
+		while (i < lista.size()) {
+			Servicio s = lista.get(i);
+			if (s != null && s.isActivo() && s.isTienePromocion()) {
+				boolean yaEsta = false;
+				int j = 0;
+				while (!yaEsta && j < acumulados.size()) {
+					if (acumulados.get(j).equals(s)) {
+						yaEsta = true;
+					}
+					j++;
+				}
+				if (!yaEsta && !servicioYaFacturadoEnPeriodo(s, mes, anio, limiteFacturas)) {
+					acumulados.add(s);
+				}
+			}
+			i++;
+		}
 	}
 
 	public synchronized boolean registrarRecargaPrepago(String idContrato) {
@@ -366,7 +423,7 @@ public class EmpresaAltice {
 		}
 		return false;
 	}
-	
+
 	public synchronized String cambiarCredenciales(Persona persona, String contrasenaActual,
 			String nuevoUsuario, String nuevaContrasena) {
 		if (persona == null) {

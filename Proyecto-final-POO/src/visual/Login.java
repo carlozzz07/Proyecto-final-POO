@@ -84,7 +84,9 @@ public class Login extends JFrame {
 				salir();
 			}
 		});
+		setSize(960, 600);
 		setMinimumSize(new Dimension(760, 480));
+		setLocationRelativeTo(null);
 		setExtendedState(JFrame.MAXIMIZED_BOTH);
 		contentPane = new JPanel();
 		contentPane.setLayout(new BorderLayout(0, 0));

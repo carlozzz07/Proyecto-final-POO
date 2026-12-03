@@ -14,6 +14,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.text.Normalizer;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
@@ -37,6 +38,7 @@ import javax.swing.table.DefaultTableModel;
 import logico.Cliente;
 import logico.Contrato;
 import logico.EmpresaAltice;
+import logico.Factura;
 
 public class ListContrato extends JDialog {
 	private Color negro = new Color(17, 17, 17);
@@ -103,7 +105,7 @@ public class ListContrato extends JDialog {
 		panelBusqueda.setLayout(new BorderLayout(14, 0));
 		centro.add(panelBusqueda, BorderLayout.NORTH);
 
-		JLabel lblBuscar = new JLabel("BUSCAR (ID, CLIENTE O C" + (char) 201 + "DULA)");
+		JLabel lblBuscar = new JLabel("BUSCAR (ID, CLIENTE O DOCUMENTO)");
 		lblBuscar.setForeground(grisOscuro);
 		lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 11));
 		panelBusqueda.add(lblBuscar, BorderLayout.WEST);
@@ -254,6 +256,25 @@ public class ListContrato extends JDialog {
 		}
 	}
 
+	private boolean tieneCancelacionPendientePorMora(Contrato c) {
+		int vencidas = 0;
+		boolean superaTresMeses = false;
+		ArrayList<Factura> facturas = c.getFacturas();
+		int i = 0;
+		while (i < facturas.size()) {
+			Factura f = facturas.get(i);
+			if (f.estaVencida()) {
+				vencidas++;
+			}
+			if (!f.isPagada() && f.getFechaVencimiento() != null
+					&& !LocalDate.now().isBefore(f.getFechaVencimiento().plusMonths(3))) {
+				superaTresMeses = true;
+			}
+			i++;
+		}
+		return vencidas >= 3 || superaTresMeses;
+	}
+
 	private void reactivar() {
 		if (contrato != null) {
 			if (!contrato.getCliente().isEstado() || !contrato.getPlan().isActivo()) {
@@ -261,11 +282,18 @@ public class ListContrato extends JDialog {
 						JOptionPane.ERROR_MESSAGE);
 				return;
 			}
+			if (!contrato.esPrepago() && tieneCancelacionPendientePorMora(contrato)) {
+				JOptionPane.showMessageDialog(null,
+						"No se puede reactivar: el contrato tiene 3 o m" + (char) 225 + "s facturas vencidas o una factura con m" + (char) 225 + "s de 3 meses de atraso.\nDebe pagar las facturas vencidas primero.",
+						"Error", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
 			int option = JOptionPane.showConfirmDialog(null, (char) 191 + "Desea reactivar el contrato " + contrato.getIdContrato() + "?",
 					"Confirmaci" + (char) 243 + "n", JOptionPane.YES_NO_OPTION);
 			if (option == JOptionPane.YES_OPTION) {
 				EmpresaAltice empresa = EmpresaAltice.getInstance();
 				if (contrato.reactivar()) {
+					contrato.verificarSuspension();
 					empresa.guardarDatos();
 					loadContratos();
 					limpiarSeleccion();
@@ -296,13 +324,14 @@ public class ListContrato extends JDialog {
 
 	private void verificarSuspensiones() {
 		int option = JOptionPane.showConfirmDialog(null,
-				"Se revisar" + (char) 225 + "n todos los contratos: los de pospago con facturas vencidas se suspenden\n"
-						+ "y los que llevan 3 meses sin pagar se cancelan. " + (char) 191 + "Desea continuar?",
+				"Se revisar" + (char) 225 + "n todos los contratos:\n"
+						+ "- Postpago: se suspenden con facturas vencidas y se cancelan con 3 facturas vencidas o 3 meses de atraso.\n"
+						+ "- Prepago: se suspenden al terminar la vigencia de su plan sin recarga.\n\n"
+						+ (char) 191 + "Desea continuar?",
 				"Verificar suspensiones", JOptionPane.YES_NO_OPTION);
 		if (option == JOptionPane.YES_OPTION) {
 			EmpresaAltice empresa = EmpresaAltice.getInstance();
 			empresa.verificarSuspensiones();
-			empresa.guardarDatos();
 			loadContratos();
 			limpiarSeleccion();
 			JOptionPane.showMessageDialog(null, "Verificaci" + (char) 243 + "n terminada", "Informaci" + (char) 243 + "n", JOptionPane.INFORMATION_MESSAGE);
@@ -553,7 +582,9 @@ public class ListContrato extends JDialog {
 		String todo = "";
 		int i = 0;
 		while (i < campos.length) {
-			todo = todo + " " + normalizar(campos[i]);
+			if (campos[i] != null) {
+				todo = todo + " " + normalizar(campos[i]);
+			}
 			i++;
 		}
 		int j = 0;

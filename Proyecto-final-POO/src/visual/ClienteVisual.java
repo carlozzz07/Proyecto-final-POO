@@ -3,6 +3,7 @@ package visual;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Image;
@@ -59,7 +60,9 @@ public class ClienteVisual extends JFrame {
 			}
 		});
 		setBounds(100, 100, 1000, 640);
+		setMinimumSize(new Dimension(960, 600));
 		setLocationRelativeTo(null);
+		setExtendedState(JFrame.MAXIMIZED_BOTH);
 
 		contentPane = new JPanel();
 		contentPane.setBackground(blanco);
@@ -133,8 +136,8 @@ public class ClienteVisual extends JFrame {
 		panelDerecho.setOpaque(false);
 		panelDerecho.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 16));
 		encabezado.add(panelDerecho, BorderLayout.EAST);
-		
-		JButton btnConfiguracion =new JButton("Configuraci" + (char) 243 + "n");
+
+		JButton btnConfiguracion = new JButton("Configuraci" + (char) 243 + "n");
 		estilizarBotonContorno(btnConfiguracion);
 		btnConfiguracion.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -309,7 +312,7 @@ public class ClienteVisual extends JFrame {
 			System.exit(0);
 		}
 	}
-	
+
 	private void abrirConfiguracion() {
 		JTextField txtUsuario = new JTextField(cliente.getUsuario());
 		JPasswordField pwdActual = new JPasswordField();

@@ -35,6 +35,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -63,6 +64,7 @@ public class AdministrativoVisual extends JFrame {
 	private JLabel lblPendientes;
 	private JLabel lblEstado;
 	private Thread hiloDashboard;
+	private boolean respaldando = false;
 	private DefaultCategoryDataset datasetPlanes;
 	private DefaultPieDataset datasetModalidad;
 	private JPanel menuLateral;
@@ -90,6 +92,7 @@ public class AdministrativoVisual extends JFrame {
 		setBounds(100, 100, 1120, 700);
 		setMinimumSize(new Dimension(1000, 660));
 		setLocationRelativeTo(null);
+		setExtendedState(JFrame.MAXIMIZED_BOTH);
 
 		contentPane = new JPanel();
 		contentPane.setBackground(blanco);
@@ -756,34 +759,50 @@ public class AdministrativoVisual extends JFrame {
 	}
 
 	private void respaldarDatos() {
-		EmpresaAltice.getInstance().guardarDatos();
-
-		Socket sfd = null;
-		FileInputStream entradaArchivo = null;
-		DataOutputStream salidaSocket = null;
-		try {
-			sfd = new Socket("127.0.0.1", 7000);
-			entradaArchivo = new FileInputStream(new File(EmpresaAltice.ARCHIVO));
-			salidaSocket = new DataOutputStream(sfd.getOutputStream());
-
-			byte[] buffer = new byte[4096];
-			int bytesLeidos;
-			while ((bytesLeidos = entradaArchivo.read(buffer)) != -1) {
-				salidaSocket.write(buffer, 0, bytesLeidos);
-			}
-
-			salidaSocket.flush();
-			entradaArchivo.close();
-			salidaSocket.close();
-			sfd.close();
-
-			JOptionPane.showMessageDialog(this, "Respaldo enviado correctamente al servidor.",
-					"Respaldo", JOptionPane.INFORMATION_MESSAGE);
-		} catch (IOException e) {
-			JOptionPane.showMessageDialog(this,
-					"No se pudo conectar con el servidor de respaldo.\nVerifique que ServidorRespaldo est" + (char) 233 + " ejecut" + (char) 225 + "ndose.",
-					"Error de conexi" + (char) 243 + "n", JOptionPane.ERROR_MESSAGE);
+		if (respaldando) {
+			return;
 		}
+		respaldando = true;
+		Thread hiloRespaldo = new Thread(new Runnable() {
+			@Override
+			public void run() {
+				EmpresaAltice.getInstance().guardarDatos();
+				boolean exito = false;
+				try (Socket sfd = new Socket("127.0.0.1", 7000);
+						FileInputStream entradaArchivo = new FileInputStream(new File(EmpresaAltice.ARCHIVO));
+						DataOutputStream salidaSocket = new DataOutputStream(sfd.getOutputStream())) {
+
+					byte[] buffer = new byte[4096];
+					int bytesLeidos;
+					while ((bytesLeidos = entradaArchivo.read(buffer)) != -1) {
+						salidaSocket.write(buffer, 0, bytesLeidos);
+					}
+
+					salidaSocket.flush();
+					exito = true;
+				} catch (IOException e) {
+					exito = false;
+				}
+				final boolean resultado = exito;
+				SwingUtilities.invokeLater(new Runnable() {
+					@Override
+					public void run() {
+						respaldando = false;
+						if (resultado) {
+							JOptionPane.showMessageDialog(AdministrativoVisual.this,
+									"Respaldo enviado correctamente al servidor.",
+									"Respaldo", JOptionPane.INFORMATION_MESSAGE);
+						} else {
+							JOptionPane.showMessageDialog(AdministrativoVisual.this,
+									"No se pudo conectar con el servidor de respaldo.\nVerifique que ServidorRespaldo est" + (char) 233 + " ejecut" + (char) 225 + "ndose.",
+									"Error de conexi" + (char) 243 + "n", JOptionPane.ERROR_MESSAGE);
+						}
+					}
+				});
+			}
+		}, "hilo-respaldo");
+		hiloRespaldo.setDaemon(true);
+		hiloRespaldo.start();
 	}
 
 	private JLabel crearLogo(int maxAncho, int maxAlto, int tamanoTexto) {

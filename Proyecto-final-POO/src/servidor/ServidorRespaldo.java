@@ -22,8 +22,7 @@ public class ServidorRespaldo {
 		}
 
 		while (true) {
-			try {
-				Socket nsfd = sfd.accept();
+			try (Socket nsfd = sfd.accept()) {
 				System.out.println("Conexion aceptada de: " + nsfd.getInetAddress());
 
 				LocalDateTime ahora = LocalDateTime.now();
@@ -35,20 +34,17 @@ public class ServidorRespaldo {
 					carpeta.mkdirs();
 				}
 
-				DataInputStream entrada = new DataInputStream(nsfd.getInputStream());
-				FileOutputStream escritor = new FileOutputStream(
-						new File(carpeta, "altice_respaldo_" + fechaConFormato + ".dat"));
-
-				byte[] buffer = new byte[4096];
-				int bytesLeidos;
-				while ((bytesLeidos = entrada.read(buffer)) != -1) {
-					escritor.write(buffer, 0, bytesLeidos);
+				File destino = new File(carpeta, "altice_respaldo_" + fechaConFormato + ".dat");
+				try (DataInputStream entrada = new DataInputStream(nsfd.getInputStream());
+						FileOutputStream escritor = new FileOutputStream(destino)) {
+					byte[] buffer = new byte[4096];
+					int bytesLeidos;
+					while ((bytesLeidos = entrada.read(buffer)) != -1) {
+						escritor.write(buffer, 0, bytesLeidos);
+					}
+					escritor.flush();
 				}
 
-				escritor.flush();
-				escritor.close();
-				entrada.close();
-				nsfd.close();
 				System.out.println("Respaldo guardado: respaldo/altice_respaldo_" + fechaConFormato + ".dat");
 			} catch (IOException ioe) {
 				System.out.println("Error: " + ioe);
